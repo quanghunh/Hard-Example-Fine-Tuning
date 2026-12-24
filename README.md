@@ -1,6 +1,4 @@
-# M35 · Hard Example Fine-Tuning trên BDD100K
-
-**Build Phase · L2 · T045 · M35** · Nhóm **Vạn sự tùy duyên**
+# Hard Example Fine-Tuning trên BDD100K
 
 Dự án cải thiện model nhận diện vật thể giao thông (YOLO11n) bằng cách tìm đúng chỗ model đang yếu, chọn ảnh khó cho chỗ yếu đó để gán nhãn, rồi fine-tune lại mà không làm model quên kiến thức cũ.
 
