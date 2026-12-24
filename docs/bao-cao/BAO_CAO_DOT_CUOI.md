@@ -1,6 +1,6 @@
 # M35 · Hard Example Fine-Tuning trên BDD100K
 
-**Báo cáo chi tiết đợt cuối** · **Nhóm:** Vạn sự tùy duyên · **Ngày:** 13/12/2026 · **Dữ liệu:** BDD100K thật (69.863 ảnh train, 10.000 ảnh val có nhãn) · **Trạng thái:** hoàn thành
+**Báo cáo chi tiết đợt cuối**  · **Ngày:** 13/12/2026 · **Dữ liệu:** BDD100K thật (69.863 ảnh train, 10.000 ảnh val có nhãn) · **Trạng thái:** hoàn thành
 
 ---
 
