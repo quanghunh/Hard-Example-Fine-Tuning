@@ -2,7 +2,7 @@
 
 **Báo cáo tóm tắt đợt cuối · Đề xuất: fine-tune theo điểm yếu kết hợp replay dữ liệu cũ**
 
-**Nhóm:** Vạn sự tùy duyên · **Ngày:** 13/12/2026
+ **Ngày:** 13/12/2026
 
 ---
 
