@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thử ảnh của bạn · M0 vs M2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4d555c,#a9b2b9);--panel:light-dark(#d5dbe0,#232830);--panel2:light-dark(#eef1f3,#1d2126);--line:light-dark(#b9c1c8,#39414a);--red:#e8251a;--ok:#2e9e5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(30px,4vw,46px)}h2{font-size:clamp(24px,3vw,32px)}
+p{margin:0 0 1em;max-width:70ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.steel{background:var(--panel)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav .in{display:flex;gap:6px 20px;align-items:center;padding:10px max(5vw,16px);overflow-x:auto;white-space:nowrap}
+nav b{font-family:"Inter Tight";margin-right:auto;font-size:17px}
+nav a{text-decoration:none;font-size:14px;color:var(--mute);padding:6px 0}
+nav a:hover,nav a[aria-current]{color:var(--ink)}
+.lead{font-size:18px;color:var(--mute)}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--ink);background:var(--bg);padding:28px 16px;text-align:center;cursor:pointer;min-height:140px}
+.drop.over{border-color:var(--red);background:var(--panel2)}
+.drop b{font:700 19px "Inter Tight"}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;font-size:14px;color:var(--mute)}
+.bar label{display:flex;gap:8px;align-items:center}
+#status{font-weight:600;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,32px)}
+figure{margin:0;border:2px solid var(--ink);background:#000}
+figure canvas{display:block;width:100%;height:auto}
+figcaption{background:var(--bg);padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+figcaption b{font-family:"Inter Tight";font-size:16px}
+.sc{overflow-x:auto;margin-top:24px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--bg)}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left}
+th:not(:first-child),td:not(:first-child){text-align:right}
+thead th{border-bottom:2px solid var(--ink);font-family:"Inter Tight"}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.dot{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px}
+.up{color:var(--ok);font-weight:600}.dn{color:var(--red);font-weight:600}
+.small{font-size:14px;color:var(--mute)}
+.hide{display:none}
+footer{border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}nav b{display:none}}
+</style>
+</head>
+<body>
+
+<nav><div class="in">
+<b>M35 · Hard example fine-tuning</b>
+<a href="index.html">Trang chính</a><a href="upload.html" aria-current="page">Thử ảnh của bạn</a>
+</div></nav>
+
+<header class="band"><div class="in">
+<h1>Thử ảnh đường phố của bạn: M0 so với M2</h1>
+<p class="lead">Tải lên một ảnh đường phố. Hai model chạy ngay trong trình duyệt của bạn, ảnh không gửi đi đâu cả. Bên trái là model gốc <b>M0</b>, bên phải là <b>M2</b> sau 3 vòng fine-tune theo hard example.</p>
+
+<label class="drop" id="drop">
+<b>Bấm để chọn ảnh, hoặc kéo thả ảnh vào đây</b>
+<span class="small">JPG hoặc PNG. Ảnh camera hành trình cho kết quả giống báo cáo nhất.</span>
+<input type="file" id="file" accept="image/*">
+</label>
+
+<div class="bar">
+<span id="status">Đang tải model…</span>
+<label>Ngưỡng tin cậy <input type="range" id="conf" min="0.05" max="0.9" step="0.05" value="0.25"> <span id="confV">0,25</span></label>
+<label><input type="checkbox" id="diff" checked> Làm nổi bật chỗ hai model khác nhau</label>
+</div>
+</div></header>
+
+<section class="band steel hide" id="out"><div class="in">
+<div class="two">
+<figure><canvas id="c0"></canvas><figcaption><b>Model gốc M0</b><span id="n0"></span></figcaption></figure>
+<figure><canvas id="c2"></canvas><figcaption><b>M2 sau 3 vòng</b><span id="n2"></span></figcaption></figure>
+</div>
+<p id="diffTxt" style="margin:14px 0 0;font-weight:600"></p>
+<div class="sc">
+<table>
+<thead><tr><th>Loại vật thể</th><th>M0</th><th>M2</th><th>Chênh lệch</th></tr></thead>
+<tbody id="tb"></tbody>
+<tfoot><tr><td>Tổng</td><td id="t0"></td><td id="t2"></td><td id="td"></td></tr></tfoot>
+</table>
+</div>
+<p class="small" style="margin-top:12px">Số lượng là số khung model vẽ ra, không phải số đúng. Nhiều khung hơn chưa chắc tốt hơn: có thể model tìm thêm được vật bị sót, cũng có thể báo nhầm. Model chạy ở 960 px, đúng như lúc train và chấm trong báo cáo.</p>
+</div></section>
+
+<footer class="band"><div class="in">
+<p style="margin:0">Dự án M35 · Hard Example Fine-Tuning. Model: Ultralytics YOLO11n, chạy bằng ONNX Runtime Web. Dữ liệu train: BDD100K, Yu et al., CVPR 2020.</p>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script>
+const NAMES=["pedestrian","rider","car","truck","bus","train","motorcycle","bicycle","traffic light","traffic sign"];
+const VI=["Người đi bộ","Người lái xe","Ô tô","Xe tải","Xe buýt","Tàu hỏa","Xe máy","Xe đạp","Đèn giao thông","Biển báo"];
+const COL=["#e8251a","#ff8c1a","#1f77ff","#8e44ad","#16a085","#7f8c8d","#f1c40f","#e84393","#2ecc71","#00bcd4"];
+const S=960, NC=NAMES.length;
+const $=id=>document.getElementById(id);
+ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+let sess={}, raw={}, img=null, busy=false;
+
+(async()=>{
+  try{
+    [sess.m0,sess.m2]=await Promise.all(["models/m0.onnx","models/m2.onnx"].map(u=>ort.InferenceSession.create(u,{executionProviders:["wasm"]})));
+    $("status").textContent="Sẵn sàng. Hãy chọn một ảnh.";
+  }catch(e){$("status").textContent="Không tải được model: "+e.message}
+})();
+
+function prep(im){
+  const r=Math.min(S/im.naturalWidth,S/im.naturalHeight);
+  const w=Math.round(im.naturalWidth*r), h=Math.round(im.naturalHeight*r);
+  const px=(S-w)/2, py=(S-h)/2;
+  const cv=document.createElement("canvas"); cv.width=cv.height=S;
+  const g=cv.getContext("2d"); g.fillStyle="rgb(114,114,114)"; g.fillRect(0,0,S,S);
+  g.drawImage(im,Math.round(px-0.1),Math.round(py-0.1),w,h);
+  const d=g.getImageData(0,0,S,S).data, a=new Float32Array(3*S*S), n=S*S;
+  for(let i=0;i<n;i++){a[i]=d[i*4]/255;a[n+i]=d[i*4+1]/255;a[2*n+i]=d[i*4+2]/255}
+  return {t:new ort.Tensor("float32",a,[1,3,S,S]),r,px:Math.round(px-0.1),py:Math.round(py-0.1)};
+}
+
+// output [1, 4+NC, 8400]: cx,cy,w,h then class scores
+function decode(out,p,W,H,minConf=0.05){
+  const d=out.data, N=out.dims[2], boxes=[];
+  for(let i=0;i<N;i++){
+    let best=0,c=-1;
+    for(let k=0;k<NC;k++){const s=d[(4+k)*N+i]; if(s>best){best=s;c=k}}
+    if(best<minConf) continue;
+    const cx=d[i],cy=d[N+i],w=d[2*N+i],h=d[3*N+i];
+    let x1=(cx-w/2-p.px)/p.r, y1=(cy-h/2-p.py)/p.r, x2=(cx+w/2-p.px)/p.r, y2=(cy+h/2-p.py)/p.r;
+    x1=Math.max(0,Math.min(W,x1));x2=Math.max(0,Math.min(W,x2));y1=Math.max(0,Math.min(H,y1));y2=Math.max(0,Math.min(H,y2));
+    boxes.push({x1,y1,x2,y2,s:best,c});
+  }
+  return boxes;
+}
+function iou(a,b){const w=Math.max(0,Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1)),h=Math.max(0,Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1)),i=w*h;return i/((a.x2-a.x1)*(a.y2-a.y1)+(b.x2-b.x1)*(b.y2-b.y1)-i+1e-9)}
+function nms(bs,conf,th=0.7){
+  bs=bs.filter(b=>b.s>=conf).sort((a,b)=>b.s-a.s); const keep=[];
+  for(const b of bs){if(keep.every(k=>k.c!==b.c||iou(k,b)<th))keep.push(b); if(keep.length>=300)break}
+  return keep;
+}
+// a box is "only in one model" when the other model has no box of the same class with IoU >= 0.5
+function only(a,b){return a.filter(x=>!b.some(y=>y.c===x.c&&iou(x,y)>=0.5))}
+function draw(cv,boxes,mark,tag){
+  cv.width=img.naturalWidth; cv.height=img.naturalHeight;
+  const g=cv.getContext("2d"); g.drawImage(img,0,0);
+  const lw=Math.max(2,Math.round(cv.width/400)), fs=Math.max(12,Math.round(cv.width/70));
+  g.font=`600 ${fs}px Inter,sans-serif`; g.textBaseline="top";
+  const label=(b,t,bg)=>{const tw=g.measureText(t).width+8, ty=b.y1-fs-4<0?b.y1:b.y1-fs-4; g.fillStyle=bg; g.fillRect(b.x1,ty,tw,fs+4); g.fillStyle=bg==="#ffd400"?"#000":"#fff"; g.fillText(t,b.x1+4,ty+2)};
+  const on=$("diff").checked;
+  for(const b of boxes){ if(on&&mark.has(b))continue;
+    g.globalAlpha=on?0.35:1; g.lineWidth=lw; g.strokeStyle=COL[b.c]; g.strokeRect(b.x1,b.y1,b.x2-b.x1,b.y2-b.y1);
+    if(!on) label(b,`${NAMES[b.c]} ${b.s.toFixed(2)}`,COL[b.c]);
+  }
+  g.globalAlpha=1;
+  if(on) for(const b of mark){
+    const p=lw*4; g.lineWidth=lw*3; g.strokeStyle="#ffd400"; g.setLineDash([lw*4,lw*2]);
+    g.strokeRect(b.x1-p,b.y1-p,b.x2-b.x1+2*p,b.y2-b.y1+2*p); g.setLineDash([]);
+    g.lineWidth=lw; g.strokeStyle=COL[b.c]; g.strokeRect(b.x1,b.y1,b.x2-b.x1,b.y2-b.y1);
+    label({x1:b.x1-p,y1:b.y1-p},`${tag}: ${NAMES[b.c]} ${b.s.toFixed(2)}`,"#ffd400");
+  }
+}
+function render(){
+  if(!img||!raw.m0)return;
+  const conf=+$("conf").value, b0=nms(raw.m0,conf), b2=nms(raw.m2,conf);
+  const o0=new Set(only(b0,b2)), o2=new Set(only(b2,b0));
+  draw($("c0"),b0,o0,"Chỉ M0"); draw($("c2"),b2,o2,"Chỉ M2");
+  $("diffTxt").textContent=$("diff").checked?(o0.size+o2.size?`Khung vàng là chỗ hai model khác nhau: M2 có ${o2.size} khung mà M0 không có, M0 có ${o0.size} khung mà M2 không có. Các khung giống nhau được làm mờ.`:"Ở ngưỡng này hai model vẽ giống nhau."):"";
+  $("n0").textContent=b0.length+" khung"; $("n2").textContent=b2.length+" khung";
+  const k0=Array(NC).fill(0),k2=Array(NC).fill(0); b0.forEach(b=>k0[b.c]++); b2.forEach(b=>k2[b.c]++);
+  const df=v=>v>0?`<span class="up">+${v}</span>`:v<0?`<span class="dn">${v}</span>`:"0";
+  $("tb").innerHTML=NAMES.map((n,i)=>(k0[i]||k2[i])?`<tr><td><span class="dot" style="background:${COL[i]}"></span>${VI[i]} <span class="small">(${n})</span></td><td>${k0[i]}</td><td>${k2[i]}</td><td>${df(k2[i]-k0[i])}</td></tr>`:"").join("")||`<tr><td colspan="4">Không tìm thấy vật nào ở ngưỡng này.</td></tr>`;
+  $("t0").textContent=b0.length; $("t2").textContent=b2.length; $("td").innerHTML=df(b2.length-b0.length);
+}
+async function run(file){
+  if(busy)return;
+  if(!sess.m2){$("status").textContent="Model chưa tải xong, đợi chút rồi thử lại.";return}
+  busy=true; $("status").textContent="Đang nhận diện…";
+  try{
+    const im=new Image(); im.src=URL.createObjectURL(file); await im.decode(); img=im;
+    const p=prep(im), W=im.naturalWidth, H=im.naturalHeight, t0=performance.now();
+    for(const m of ["m0","m2"]){const o=await sess[m].run({[sess[m].inputNames[0]]:p.t}); raw[m]=decode(o[sess[m].outputNames[0]],p,W,H)}
+    $("out").classList.remove("hide"); render();
+    $("status").textContent=`Xong trong ${((performance.now()-t0)/1000).toFixed(1)} giây. Chọn ảnh khác để thử tiếp.`;
+  }catch(e){$("status").textContent="Lỗi: "+e.message}
+  busy=false;
+}
+$("file").onchange=e=>e.target.files[0]&&run(e.target.files[0]);
+const dz=$("drop");
+dz.ondragover=e=>{e.preventDefault();dz.classList.add("over")};
+dz.ondragleave=()=>dz.classList.remove("over");
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");const f=e.dataTransfer.files[0];f&&run(f)};
+$("diff").onchange=render;
+$("conf").oninput=e=>{$("confV").textContent=(+e.target.value).toFixed(2).replace(".",",");render()};
+</script>
+</body>
+</html>

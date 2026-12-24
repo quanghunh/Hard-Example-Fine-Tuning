@@ -1,6 +1,9 @@
-# Cài torch + torchvision bản CUDA phù hợp GPU trước (xem README), ví dụ cu128 cho RTX 50xx
-ultralytics>=8.4,<8.5
-numpy
-pyyaml
-opencv-python
+# Cài PyTorch đúng với CUDA của máy trước, ví dụ:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+ultralytics==8.4.235
+numpy>=1.26
+pyyaml>=6.0
+pandas
 matplotlib
+pillow
+markdown        # tools/build_pdf.py

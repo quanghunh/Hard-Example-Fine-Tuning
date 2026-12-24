@@ -1,32 +1,46 @@
-# Dữ liệu gốc BDD100K (nặng, có giấy phép riêng)
-data/bdd100k/
-# Nhãn pool bị giấu (tạo lại bằng scripts/step4_yolo.py)
-data/prepared/pool_labels_hidden/
-data/prepared/al/_cache/
-data/prepared/step4_state.json
+# ===== Dữ liệu (BDD100K tải riêng, có giấy phép riêng) =====
+data/
+*.pkl.gz
 *.cache
+*.npy
+*.npz
 
-# Lần train và weight (chỉ giữ 4 model cuối trong models/)
+# ===== Model và kết quả train =====
 runs/
+logs/
 *.pt
-!models/*.pt
+*.pth
+*.onnx
+!web/models/*.onnx
 
-# Dự đoán đã lưu (khoảng 234 MB), tạo lại bằng eval_slices.py predict
-results/eval/*.pkl.gz
+# ===== File trung gian và gói nén =====
+results/*/eval/
+results/*/_cache/
+*.zip
+*.log
+*.tmp
+.ultralytics/
 
-# Python, môi trường
+# ===== Lưu trữ đợt trước: danh sách ảnh và bảng khảo sát lớn, chỉ giữ trên máy =====
+archive/dot-truoc/results/profile.csv
+archive/dot-truoc/results/splits/
+archive/dot-truoc/results/slices_test/
+
+# ===== Python, Jupyter, hệ điều hành =====
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
 .venv/
 venv/
-.ipynb_checkpoints/
-.vscode/
-.idea/
+.env
+.DS_Store
 Thumbs.db
 desktop.ini
+.vscode/
+.idea/
+~$*
+.*.print.html
 
-# File tạm
-*.tmp
-
-# Log train cá nhân (minh chứng, không đưa lên git)
-logs/
+# Bản nháp báo cáo test 10.000 ảnh, còn chỗ trống số liệu
+archive/dot-truoc/_ban-nhap/

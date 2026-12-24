@@ -1,699 +1,418 @@
-# M35 · Kế hoạch: Active learning theo điểm yếu
+# M35 · Kế hoạch đợt cuối: Hard example theo loại lỗi, so sánh M2 (ôn ảnh cũ) với M1 (chỉ ảnh mới)
 
-> **Ghi chú:** đây là kế hoạch lập **trước khi làm**. Một số chi tiết (Colab, notebook, tên file) đã thay đổi trong lúc thực hiện. Kết quả cuối cùng và các điểm khác kế hoạch xem trong [BAO_CAO.md](BAO_CAO.md).
+> **Ghi chú:** đây là kế hoạch đợt cuối **đã được nhóm duyệt trước khi chạy chính thức**. Mục 1–13 là kế hoạch, mục 14 ghi lại trạng thái thực hiện và kết quả thật. Số liệu đầy đủ xem [báo cáo chi tiết đợt cuối](bao-cao/BAO_CAO_DOT_CUOI.md).
 
-**Phiên bản:** 1.1 (đã điền số thật Bước 1–3) · **Ngày:** 08/12/2026
-**Dựa trên:** kết quả đợt trước (`bao_cao/BAO_CAO_M35.md`), góp ý của nhóm và mentor, ghi chú ý tưởng của nhóm, `active_learning/ACTIVE_LEARNING_M35.md`
-
-> **Trạng thái (09/12/2026):** đã xong Bước 0–3 (cấu hình, khảo sát, chia tập, lát cắt test). Bước tiếp theo: Bước 4 (chuyển nhãn sang YOLO và xếp ảnh vào từng tập).
+**Phiên bản:** 2.0 · **Ngày lập:** 12/12/2026 · **Cập nhật sau chạy thử:** 13/12/2026\
+**Dựa trên:** kết quả hai đợt trước ([báo cáo](../archive/dot-truoc/docs/BAO_CAO.md), [kế hoạch đợt trước](../archive/dot-truoc/docs/KE_HOACH.md)), [sổ quyết định](SO_QUYET_DINH.md) QĐ-001 đến QĐ-008\
+**Cấu hình chạy:** [`configs/config.yaml`](../configs/config.yaml)
 
 ---
 
 ## Mục lục
 
 1. [Tóm tắt một trang](#1-tóm-tắt-một-trang)
-2. [Đợt trước dạy ta điều gì](#2-đợt-trước-dạy-ta-điều-gì)
-3. [Khái niệm dùng trong kế hoạch](#3-khái-niệm-dùng-trong-kế-hoạch)
-4. [Dữ liệu đang có](#4-dữ-liệu-đang-có)
-5. [Toàn cảnh quy trình](#5-toàn-cảnh-quy-trình)
-6. [Các bước triển khai chi tiết](#6-các-bước-triển-khai-chi-tiết)
-7. [Cách chọn ảnh mỗi vòng (giải thích kỹ)](#7-cách-chọn-ảnh-mỗi-vòng-giải-thích-kỹ)
-8. [Kế hoạch train trong vòng lặp](#8-kế-hoạch-train-trong-vòng-lặp)
-9. [Đánh giá và ngưỡng thành công](#9-đánh-giá-và-ngưỡng-thành-công)
-10. [Thời gian và tài nguyên](#10-thời-gian-và-tài-nguyên)
-11. [Rủi ro và cách xử lý](#11-rủi-ro-và-cách-xử-lý)
-12. [Danh sách việc cần làm và file sẽ tạo](#12-danh-sách-việc-cần-làm-và-file-sẽ-tạo)
-13. [Những điểm còn mở](#13-những-điểm-còn-mở)
+2. [Các đợt trước dạy ta điều gì](#2-các-đợt-trước-dạy-ta-điều-gì)
+3. [Hard example là gì](#3-hard-example-là-gì)
+4. [Khái niệm dùng trong kế hoạch](#4-khái-niệm-dùng-trong-kế-hoạch)
+5. [Dữ liệu và các tập](#5-dữ-liệu-và-các-tập)
+6. [Toàn cảnh quy trình](#6-toàn-cảnh-quy-trình)
+7. [Các bước triển khai chi tiết](#7-các-bước-triển-khai-chi-tiết)
+8. [Cách chọn ảnh mỗi vòng](#8-cách-chọn-ảnh-mỗi-vòng)
+9. [Kế hoạch train](#9-kế-hoạch-train)
+10. [Đánh giá và ngưỡng thành công](#10-đánh-giá-và-ngưỡng-thành-công)
+11. [Thời gian và tài nguyên](#11-thời-gian-và-tài-nguyên)
+12. [Rủi ro và cách xử lý](#12-rủi-ro-và-cách-xử-lý)
+13. [Danh sách việc và file đầu ra](#13-danh-sách-việc-và-file-đầu-ra)
+14. [Trạng thái thực hiện](#14-trạng-thái-thực-hiện)
 
 ---
 
 ## 1. Tóm tắt một trang
 
-**Câu hỏi chính của dự án:**
-> Nếu mỗi vòng ta biết model đang yếu ở đâu rồi chọn đúng ảnh để gán nhãn cho điểm yếu đó, thì model có tốt lên nhanh hơn so với chọn ảnh ngẫu nhiên không? Tiết kiệm được bao nhiêu công gán nhãn?
+**Câu hỏi của đợt cuối:**
 
-**Năm thay đổi lớn so với đợt trước:**
+> Khi fine-tune model để sửa điểm yếu, nên học **chỉ ảnh khó mới** hay **ôn lại ảnh cũ cùng với ảnh khó mới**? Và vòng lặp "tìm điểm yếu → chọn ảnh → học lại" có sửa đúng chỗ yếu không?
 
-| # | Đợt trước | Dự án này |
+**Ba câu hỏi cụ thể cần trả lời:**
+
+1. **Ôn ảnh cũ có cần không?** Với cùng cách chọn ảnh, M2 (60% ảnh cũ + 40% ảnh khó mới) có tốt hơn M1 (chỉ ảnh khó mới) không?
+2. **Vòng lặp có sửa đúng chỗ không?** Ảnh chọn ra có chứa đúng loại lỗi đang nhắm không, và lỗi đó có giảm không?
+3. **Có hơn model gốc không?** M2 cuối có tốt hơn M0 trên một tập chưa từng dùng để quyết định không?
+
+**Năm thay đổi so với đợt trước:**
+
+| # | Đợt trước | Đợt cuối |
 |---|---|---|
-| 1 | Chia dữ liệu ngẫu nhiên, không xem kho có gì | **Khảo sát toàn bộ 80.000 ảnh trước**, rồi chia theo nhóm (tầng) để tập nào cũng đại diện |
-| 2 | Pool 7.000 ảnh | **Pool 20.000 ảnh**, đủ nhiều lựa chọn cho lớp yếu |
-| 3 | Chọn ảnh 1 lần, dùng nhãn thật để chọn | **Active learning 3 vòng**, mỗi vòng tìm điểm yếu rồi chọn ảnh **khi chưa biết nhãn** |
-| 4 | Fine-tune trên 1.000 ảnh, lr nhảy đột ngột, bị quên | Train tiếp trên **toàn bộ** ảnh đã có nhãn, cùng optimizer, có warmup; ảnh 960 px |
-| 5 | Hard subset chọn bằng lỗi của M0 (thiên vị) | **Test 5.000 ảnh chia theo tình huống** (lát cắt), định nghĩa bằng nhãn thật, chốt trước; thêm **holdout 5.000 ảnh** mở một lần cuối |
+| 1 | Các tập base / dev / pool / test / holdout | Chia lại theo tỉ lệ **train:test:val = 7:3:1** cộng **pool 10**, vẫn 27 tầng |
+| 2 | "Điểm yếu" là một nhóm lớp | Điểm yếu là một cặp **loại lỗi × nhóm lớp**, với **8 loại lỗi** có định nghĩa đo được |
+| 3 | Ba nhánh Random / Targeted / Oracle | **Bỏ Random và Oracle** (đã trả lời xong). So sánh **M2** với **M1** |
+| 4 | Fine-tune trên toàn bộ dữ liệu đã có | M2 trộn **60% ảnh cũ + 40% ảnh mới**, M1 **chỉ ảnh mới** |
+| 5 | Chạy thẳng một lần | **Chạy thử quy mô nhỏ** trên PC trước, sửa công thức, rồi mới **chạy chính thức** trên GPU thuê |
 
-**Ba nhánh so sánh** (cùng số ảnh, cùng cách train, chỉ khác cách chọn ảnh):
+**Hai nhánh so sánh** (cùng công thức chọn ảnh, cùng cách train, chỉ khác dữ liệu fine-tune):
 
-| Nhánh | Chọn ảnh thế nào | Vai trò |
-|---|---|---|
-| **Random** | Ngẫu nhiên từ pool | Đối chứng |
-| **Targeted** (nhánh chính) | Theo điểm yếu + độ không chắc của model, **không dùng nhãn** | Phương pháp của nhóm |
-| **Oracle** | Theo điểm yếu nhưng **được nhìn nhãn thật** | Mức trần: "nếu biết trước đáp án thì tốt đến đâu" |
+| Nhánh | Tập fine-tune mỗi vòng | Chọn điểm yếu | Vai trò |
+|---|---|---|---|
+| **M2** | 1.000 ảnh mới + 1.500 ảnh cũ (40% / 60%) | Nhóm chốt theo phiếu phân tích và quy tắc viết sẵn | Phương pháp đề xuất |
+| **M1** | Chỉ 1.000 ảnh mới | Tự động lấy 2 điểm yếu ưu tiên cao nhất | Cách fine-tune cơ bản |
 
-**Kết quả cần trình bày cuối đợt:** đường cong mAP theo số ảnh và theo số hộp của 3 nhánh; bảng kết quả theo từng tình huống trên test, kèm khoảng tin cậy; nhật ký "vòng nào phát hiện điểm yếu gì, xử lý ra sao, kết quả thế nào"; và con số "tiết kiệm bao nhiêu ảnh gán nhãn".
+**Kết quả cần có cuối đợt:** bảng M0 / M1 / M2 qua 3 vòng trên val niêm phong và toàn bộ val, kèm khoảng tin cậy; bảng 8 loại lỗi của từng model; hệ số trúng của ảnh chọn ở mỗi vòng; lý do chốt điểm yếu từng vòng; đối chiếu 4 ngưỡng thành công.
 
 ---
 
-## 2. Đợt trước dạy ta điều gì
+## 2. Các đợt trước dạy ta điều gì
 
-| Phát hiện đợt trước | Con số | Hệ quả cho dự án này |
+| Phát hiện | Con số | Hệ quả cho đợt cuối |
 |---|---|---|
-| Model sót nhiều nhất ở vật nhỏ | 78% vật bị sót nhỏ hơn 32 px; vật nhỏ sót 71% | Tăng ảnh lên **960 px** ngay từ M0. Đây là cách sửa gốc, không chỉ thêm ảnh |
-| Lớp yếu gần như không có dữ liệu | Recall rider 17%, xe máy 12%, xe đạp 21%; base chỉ có khoảng 130 xe máy (ước tính) | Vòng lặp phải **tìm thêm ảnh có lớp yếu** trong pool lớn |
-| Đêm, thời tiết không khó hơn | Hệ số đêm 1,00, mưa 1,03 | Không ưu tiên đêm/thời tiết, nhưng vẫn giữ lát cắt để theo dõi |
-| Điểm khó gần như chỉ đo độ đông của ảnh | Tương quan 0,90 với số vật | Cách chấm điểm mới phải **không cộng dồn theo số vật**; báo cáo cả theo số hộp |
-| Fine-tune bị quên ngay epoch 1 | lr nhảy ~25 lần, đổi optimizer, không warmup | Cùng optimizer với M0, lr nhỏ, có warmup, train trên toàn bộ dữ liệu đã có |
-| M0 chưa hội tụ | mAP vẫn tăng ở epoch 20 | Train M0 tới khi hội tụ (dừng sớm theo dev) |
-| M_hard sót ít hơn nhưng báo nhầm nhiều hơn | +405 vật tìm đúng, +882 hộp báo nhầm | Mỗi lần chọn ảnh giữ một phần **ảnh thưa**; theo dõi lát cắt "ảnh thưa" |
-| Hard subset chọn bằng lỗi M0 | — | Thay bằng test theo lát cắt, định nghĩa bằng nhãn thật |
+| Fine-tune một lần chỉ trên ca khó làm model kém đi | mAP50 32,6 → 31,6 | So sánh trực tiếp "chỉ học ca khó" (M1) với "ôn cũ + học mới" (M2) |
+| Chia theo 27 tầng giữ được tỉ lệ kho | Các tập khớp kho tới khoảng 0,1 điểm % | Giữ nguyên cách chia và công thức n_s = N × K_s / K ([QĐ-002](SO_QUYET_DINH.md#qđ-002)) |
+| Chọn ảnh theo điểm yếu, không nhìn nhãn, tốt hơn ngẫu nhiên | mAP50 47,0 so với 45,2 trên test | Giữ công thức 60/30/10 ([QĐ-005](SO_QUYET_DINH.md#qđ-005)). Bỏ nhánh Random và Oracle |
+| "Điểm yếu" chỉ là nhóm lớp, chưa nói model sai **kiểu gì** | | Phân lỗi thành 8 loại L1–L8 ([QĐ-006](SO_QUYET_DINH.md#qđ-006)) |
+| Vật < 16 px bị sót vì độ phân giải, thêm ảnh không giúp | | Đánh dấu L3, L4 là "khó sửa bằng thêm ảnh" khi xếp ưu tiên |
+| Dùng cùng một tập để chọn và chấm làm điểm bị thổi phồng | | Tách tập ra quyết định (test) khỏi tập chấm cuối (val niêm phong) ([QĐ-003](SO_QUYET_DINH.md#qđ-003)) |
 
 ---
 
-## 3. Khái niệm dùng trong kế hoạch
+## 3. Hard example là gì
 
-| Thuật ngữ | Nghĩa đơn giản |
+**Định nghĩa chung.** Hard example (mẫu khó) là dữ liệu mà **model hiện tại** xử lý sai hoặc không chắc chắn. "Khó" luôn tương đối với một model cụ thể: ảnh khó với M0 có thể đã dễ với model vòng sau, nên mỗi vòng phải đo lại.
+
+**Định nghĩa trong dự án, ở hai cấp:**
+
+| Cấp | Hard example là | Đo bằng |
+|---|---|---|
+| **Vật** | Một vật thật bị model **sót** (L1–L7), hoặc một hộp model **báo nhầm** (L8), ở ngưỡng tin cậy 0,25 và IoU 0,5 | Ghép dự đoán với nhãn trên tập test, phân vào 8 loại lỗi ([mục 7, Bước 2](#bước-2--train-m0-và-phân-loại-lỗi)) |
+| **Ảnh** | Một ảnh trong pool **chưa gán nhãn**, được dự đoán là chứa nhiều hard example **thuộc điểm yếu đang nhắm**, hoặc là ảnh model **không chắc chắn** | Điểm chọn ảnh tính **không cần nhãn** từ dự đoán của model ([mục 8](#8-cách-chọn-ảnh-mỗi-vòng)) |
+
+Ba nguyên tắc đi kèm:
+
+1. **Không dùng nhãn khi chọn.** Độ khó của ảnh pool được ước lượng từ dự đoán của model. Sau khi mở nhãn, **hệ số trúng** kiểm tra lại ước lượng đó.
+2. **Khó phải đúng loại.** Ảnh nhiều lỗi chưa chắc có ích: ảnh toàn đèn giao thông < 16 px rất khó nhưng thêm vào hầu như không sửa được. Vì vậy ảnh khó được gắn với **điểm yếu có ưu tiên cao**, tức loại lỗi sửa được bằng thêm dữ liệu.
+3. **Không chỉ toàn ảnh khó.** Mỗi vòng 60% ảnh theo điểm yếu, 30% theo độ bất định, 10% ngẫu nhiên. M2 trộn thêm 60% ảnh cũ khi fine-tune để model không lệch hẳn về ca khó.
+
+---
+
+## 4. Khái niệm dùng trong kế hoạch
+
+| Thuật ngữ | Nghĩa |
 |---|---|
-| **Active learning** | Train theo vòng: model tự chỉ ra ảnh nào đáng gán nhãn nhất, ta gán nhãn đúng những ảnh đó, train lại, lặp lại |
-| **Pool** | Kho ảnh "chưa có nhãn". Với BDD, nhãn thật có sẵn nhưng ta **giấu** đi, chỉ "mở" nhãn của ảnh được chọn, coi như vừa thuê người gán |
-| **Ngân sách** | Số ảnh được gán nhãn mỗi vòng (đề xuất 500) |
-| **Dev** | Tập nhỏ có nhãn để **tìm điểm yếu** và chọn checkpoint. Không dùng test cho việc này |
-| **Test** | Tập để **báo cáo** kết quả. Không dùng để quyết định gì |
-| **Holdout** | Tập "niêm phong", chỉ chạy **một lần** với model cuối để xác nhận |
-| **Tầng (stratum)** | Nhóm ảnh cùng kiểu, ví dụ "đêm · trời đẹp · ảnh đông". Chia theo tầng là giữ tỉ lệ các nhóm giống nhau giữa các tập |
-| **Lát cắt (slice)** | Một tình huống để kiểm thử, ví dụ "ảnh có xe máy", "vật nhỏ", "ảnh thưa". Định nghĩa bằng nhãn thật nên giống nhau cho mọi model |
-| **Điểm yếu** | Lát cắt có nhiều **lỗi vượt mức** nhất trên dev (công cụ `hard_case_analysis.py` đã tính được) |
-| **Oracle** | Cách chọn ảnh được phép nhìn nhãn thật. Chỉ dùng làm mức trần để so sánh |
-| **Image augmentation** | Biến đổi ảnh khi train (lật, ghép, dán vật...) để model thấy nhiều biến thể mà không cần gán nhãn thêm |
-| **Domain adaptation** | Giúp model học ở "miền" này (vd ảnh ngày) chạy tốt ở "miền" khác (vd ảnh đêm, đường Việt Nam) |
+| **Pool** | Kho ảnh "chưa có nhãn". Nhãn BDD có sẵn nhưng bị **giấu**, chỉ "mở" khi ảnh được chọn, coi như vừa thuê người gán |
+| **test** | "Bài kiểm tra thử": chọn checkpoint, phân loại lỗi, xếp ưu tiên điểm yếu mỗi vòng |
+| **val** | "Đề thi thật": niêm phong, chỉ dùng chấm cuối. Không quyết định nào dùng tới val |
+| **val đầy đủ** | Toàn bộ 10.000 ảnh val BDD100K, bảng phụ khi chấm cuối |
+| **Tầng** | Nhóm ảnh cùng kiểu: thời điểm × thời tiết × mật độ, tổng 27 tầng |
+| **Loại lỗi** | Một trong 8 loại L1–L8, mỗi lỗi được gán đúng một loại |
+| **Điểm yếu** | Một cặp loại lỗi × nhóm lớp, ví dụ "L1 nhận nhầm lớp × xe lớn" |
+| **Nhóm lớp** | pedestrian · lớp yếu (rider, xe máy, xe đạp) · car · xe lớn (truck, bus) · traffic light · traffic sign |
+| **Lỗi vượt** | Số lỗi của điểm yếu trừ đi mức bình thường (số vật của nhóm × tỉ lệ lỗi chung) |
+| **Hệ số trúng** | (số lỗi đúng điểm yếu trên mỗi ảnh đã chọn) ÷ (số lỗi đó trên mỗi ảnh của test). Bằng 1 là không hơn chọn bừa, **≥ 1,5 là trúng** |
+| **Phiếu phân tích** | Bản tổng hợp trước mỗi vòng: xếp hạng điểm yếu, lỗi đã nhắm có giảm không, hệ số trúng, tác dụng phụ, đề xuất chốt |
+| **Chạy thử quy mô nhỏ** | Toàn bộ quy trình trên tập thu nhỏ 1/10, chạy trên PC, để phát hiện vấn đề |
+| **Chạy chính thức** | Toàn bộ quy trình ở cỡ đầy đủ, chạy trên GPU thuê, dùng để kết luận |
 
 ---
 
-## 4. Dữ liệu đang có
+## 5. Dữ liệu và các tập
 
-Đã kiểm tra ngày 08/12/2026 trên máy của nhóm (`data\bdd100k\`):
+Kho BDD100K có nhãn: **69.863 ảnh train** và **10.000 ảnh val** ([QĐ-001](SO_QUYET_DINH.md#qđ-001)). Dữ liệu không nằm trong repo.
 
-| Phần | Ảnh | Nhãn | Ghi chú |
-|---|---:|---:|---|
-| train | 70.000 (14 thư mục con × 5.000) | 69.863 | 137 ảnh không có nhãn, sẽ bỏ qua |
-| val | 10.000 (2 thư mục con × 5.000) | 10.000 | Khớp đủ |
-| test của BDD | Không có | — | Không cần: BDD không công bố nhãn tập này |
+| Tập | Lấy từ | Tỉ lệ | Chạy thử quy mô nhỏ | **Chạy chính thức** | Dùng để |
+|---|---|---:|---:|---:|---|
+| **train** | train BDD | 7 | 700 | **7.000** | Train M0. Là "ảnh cũ" M2 ôn lại mỗi vòng |
+| **test** | train BDD | 3 | 300 | **3.000** | Chọn checkpoint, phân loại lỗi, xếp ưu tiên |
+| **val** | val BDD | 1 | 100 | **1.000** | Chấm cuối, niêm phong |
+| **pool** | train BDD | 10 | 1.000 | **10.000** | Kho chọn ảnh khó, nhãn bị giấu |
+| val đầy đủ | val BDD | | | 10.000 | Bảng phụ khi chấm cuối |
 
-- File nhãn: `labels\bdd100k_labels_images_train.json` (1,45 GB) và `labels\bdd100k_labels_images_val.json` (208 MB).
-- Mỗi ảnh có thẻ **thời tiết, cảnh, thời điểm**; mỗi vật có **lớp, hộp, bị che, bị cắt mép**.
-- Kết quả đợt trước còn trên Drive (`m35/m35_data.zip`, `runs/`, `outputs/`) để so sánh.
+Nhóm chốt các điểm sau trước khi chia:
+
+- **Pool lấy từ train BDD**, vì val BDD chỉ có 10.000 ảnh và đã dùng để chấm cuối.
+- **Chia cỡ chính thức trước**, rồi bốc tập quy mô nhỏ theo tầng **từ bên trong** các tập chính thức. Hai lần chạy dùng chung một bộ ảnh, kết quả chạy thử là một mẫu nhỏ của chạy chính thức.
+- **test làm bài kiểm tra thử, val làm đề thi thật** ([QĐ-003](SO_QUYET_DINH.md#qđ-003)). test lớn gấp 3 lần val nên thống kê lỗi mỗi vòng ổn định hơn; val lấy từ nguồn khác nên điểm cuối khách quan hơn.
+- **Chấm thêm trên toàn bộ val 10.000 ảnh**, vì val 1.000 ảnh chỉ có khoảng 50 xe máy, khoảng tin cậy lớp yếu sẽ rộng. Việc này không tốn công gán nhãn.
 
 ---
 
-## 5. Toàn cảnh quy trình
+## 6. Toàn cảnh quy trình
 
 ```mermaid
 flowchart TD
-    S0["Bước 0 · Chốt cấu hình<br/>+ ngưỡng thành công"] --> S1["Bước 1 · Khảo sát 80.000 ảnh"]
-    S1 --> S2["Bước 2 · Chia tập theo tầng<br/>base · dev · pool · test · holdout"]
-    S2 --> S3["Bước 3 · Chốt bộ lát cắt test"]
-    S3 --> S4["Bước 4 · Đóng gói dữ liệu lên Drive"]
-    S4 --> S5["Bước 5 · Train M0 (960 px, tới hội tụ)"]
-    S5 --> S6["Bước 6 · Đánh giá M0 + tìm điểm yếu đầu tiên"]
-    S6 --> L
-    subgraph L["Bước 7 · Vòng lặp active learning (3 vòng × 500 ảnh × 3 nhánh)"]
+    S1["Bước 1 · Chia tập theo 27 tầng<br/>train 7.000 · test 3.000 · val 1.000 · pool 10.000"] --> S2["Bước 2 · Train M0<br/>phân 8 loại lỗi, xếp ưu tiên"]
+    S2 --> S3["Bước 3 · Chạy thử quy mô nhỏ<br/>trên PC, sửa công thức"]
+    S3 --> S4
+    subgraph S4["Bước 4 · Vòng lặp chính thức (3 vòng × 2 nhánh)"]
         direction LR
-        A["Tìm điểm yếu<br/>trên dev"] --> B["Chọn 500 ảnh<br/>từ pool"] --> C["Mở nhãn"] --> D["Train tiếp"] --> E["Đánh giá<br/>dev + test"] --> A
+        A["Phiếu phân tích<br/>trên test"] --> B["Chốt 2 điểm yếu<br/>loại lỗi × nhóm lớp"] --> C["Chọn 1.000 ảnh<br/>từ pool, không nhìn nhãn"] --> D["Mở nhãn<br/>đo hệ số trúng"] --> E["Fine-tune<br/>M2: 60% cũ + 40% mới<br/>M1: chỉ ảnh mới"] --> A
     end
-    L --> S8["Bước 8 · Đánh giá cuối + holdout"]
-    S8 --> S9["Bước 9 (tùy chọn) · Augmentation / Domain adaptation"]
-    S9 --> S10["Bước 10 · Báo cáo"]
+    S4 --> S5["Bước 5 · Chấm cuối<br/>val 1.000 + val đầy đủ 10.000"]
 ```
+
+| Bước | Việc làm | Đầu ra | Bước sau dùng để |
+|---|---|---|---|
+| 1 | Chia tập theo 27 tầng | 4 tập + val đầy đủ | Train M0, tìm lỗi, chọn ảnh, chấm cuối |
+| 2 | Train M0, phân 8 loại lỗi, xếp ưu tiên | M0, bảng lỗi, bảng điểm yếu | Điểm xuất phát chung của M1 và M2 |
+| 3 | Chạy thử toàn bộ quy trình ở quy mô nhỏ | Danh sách chỉnh sửa | Chốt công thức trước khi thuê GPU |
+| 4 | Vòng lặp 3 vòng cho M2 và M1 | 6 model, phiếu phân tích, lý do chốt | Chấm cuối |
+| 5 | Chấm cuối trên val niêm phong và val đầy đủ | Bảng so sánh, khoảng tin cậy, ngưỡng | Trả lời 3 câu hỏi ở mục 1 |
 
 ---
 
-## 6. Các bước triển khai chi tiết
+## 7. Các bước triển khai chi tiết
 
-Mỗi bước ghi rõ: **mục đích → cách làm → đầu ra → kiểm tra trước khi sang bước sau.**
+### Bước 1 · Chia tập theo tầng
 
-### Bước 0 · Chốt cấu hình (trước khi chạy bất cứ gì)
+- **Tầng** = thời điểm (ngày / đêm / bình minh-hoàng hôn) × thời tiết (tốt / xấu / không rõ) × mật độ (thưa ≤ 10 vật, vừa 11–25, đông > 25) = **27 tầng**. Dùng lại kết quả khảo sát kho `profile.csv` của đợt trước.
+- **Số ảnh mỗi tầng:** n_s = N × K_s / K. Làm tròn xuống, phần thiếu dồn cho tầng có phần lẻ lớn nhất.
+- Trong mỗi tầng bốc ngẫu nhiên (seed 42), lần lượt train → test → pool. Không ảnh nào thuộc hai tập.
+- Chuyển nhãn sang định dạng YOLO, giữ 10 lớp detection. Mọi đường dẫn trong file danh sách là **đường dẫn tương đối**, để cùng một bộ file chạy được trên PC, trong Docker và trên GPU thuê.
 
-**Mục đích:** ghi lại mọi lựa chọn trước khi thấy kết quả, để không "đặt luật sau khi xem đáp án".
+**Kiểm tra sau bước:** tỉ lệ ảnh đêm, thời tiết xấu, ảnh đông, ảnh thưa của mọi tập khớp kho; không ảnh nào trùng giữa các tập.
 
-**Cách làm:** tạo file [`configs/config.yaml`](../configs/config.yaml) với các giá trị dưới đây (nhóm sửa nếu muốn). **Đã tạo ngày 09/12/2026.**
+### Bước 2 · Train M0 và phân loại lỗi
 
-| Tham số | Giá trị đề xuất | Lý do |
-|---|---|---|
-| Model | YOLO11n, pretrained COCO | Giống đợt trước, vừa T4 |
-| Độ phân giải | 960 px | 78% vật bị sót < 32 px; 640 px làm vật còn < 16 px |
-| Kích thước tập | base 3.000 · dev 1.000 · pool 20.000 · test 5.000 · holdout 5.000 | Xem Bước 2 |
-| Ngân sách | 500 ảnh/vòng × 3 vòng = 1.500 ảnh | Đủ 4 điểm trên đường cong, vừa sức Colab |
-| Chia ngân sách nhánh Targeted | 300 nhắm điểm yếu · 150 không chắc chắn · 50 ngẫu nhiên | Xem mục 7 |
-| Số điểm yếu nhắm mỗi vòng | 2 | Tập trung, dễ giải thích |
-| Optimizer | AdamW cho cả M0 và các vòng | Tránh lỗi đổi optimizer của đợt trước |
-| M0 | tối đa 60 epoch, dừng sớm sau 10 epoch không cải thiện trên dev | Đảm bảo hội tụ |
-| Mỗi vòng | 12 epoch, lr0 0,0003, warmup 1 epoch, cosine | Xem mục 8 |
-| Ngưỡng ghép hộp | IoU ≥ 0,5, cùng lớp | Giống đợt trước |
-| Ngưỡng conf khi đếm lỗi | 0,25 cho mọi model | So sánh công bằng |
-| Seed | 42 (Random chạy thêm seed 43) | Đo độ dao động |
-| Ngưỡng thành công | Xem mục 9 | |
+**Train M0:** YOLO11n khởi tạo từ COCO, ảnh 960 px, batch 16, AdamW, lr0 0,001, warmup 3, cosine, **đủ 60 epoch** ([QĐ-004](SO_QUYET_DINH.md#qđ-004)), chọn checkpoint tốt nhất trên test.
 
-**Kiểm tra:** cả nhóm đọc và đồng ý file cấu hình.
+**Phân loại lỗi:** chạy M0 trên test, ghép mỗi hộp dự đoán (tin cậy ≥ 0,25) với vật thật. Mỗi vật bị sót và mỗi hộp báo sai được gán **đúng một** loại, kiểm tra theo thứ tự trong bảng, nên tổng các loại bằng đúng tổng số lỗi.
 
-### Bước 1 · Khảo sát dữ liệu ("kho có những loại ảnh nào")
+| Mã | Loại lỗi | Định nghĩa đo được | Sửa được bằng thêm ảnh |
+|---|---|---|:---:|
+| **L1** | Nhận nhầm lớp | Vật bị sót, có hộp **khác lớp** trùng vật với IoU ≥ 0,5 | 3 |
+| **L2** | Hộp lệch | Có hộp **đúng lớp** nhưng IoU chỉ 0,1–0,5 | 2 |
+| **L3** | Sót vì rất nhỏ | Vật < 16 px (căn bậc hai diện tích hộp) | 1 |
+| **L4** | Sót vì nhỏ | Vật 16–32 px | 1 |
+| **L5** | Sót vì bị che / cắt mép | Vật ≥ 32 px, nhãn ghi bị che hoặc bị cắt mép | 2 |
+| **L6** | Sót vì điều kiện khó | Vật ≥ 32 px, không bị che, ảnh đêm hoặc thời tiết xấu | 2 |
+| **L7** | Sót vật rõ (thiếu dữ liệu) | Vật ≥ 32 px, không bị che, ban ngày trời tốt mà vẫn sót | 3 |
+| **L8** | Báo vật không có | Hộp không trùng vật nào (IoU < 0,1) hoặc là hộp trùng lặp | 1 |
 
-**Mục đích:** trả lời góp ý số 1: trước khi chia phải biết kho có gì.
+**Xếp ưu tiên điểm yếu:**
 
-**Cách làm:** chạy [`scripts/step1_profile.py`](../scripts/step1_profile.py) trên 2 file nhãn (đọc từng phần, không nạp cả file vào RAM). Script chỉ đọc nhãn, không cần GPU.
+> **Ưu tiên = Ảnh hưởng × Sửa được × An toàn**
 
-- Với mỗi ảnh, tính: thời tiết, thời điểm, cảnh, số vật, số vật nhỏ (< 32 px), số vật rất nhỏ (< 16 px), số vật bị che, số vật mỗi lớp, có lớp yếu hay không.
-- Gom thành bảng phân bố và bảng chéo, ví dụ thời điểm × mật độ.
-- Ghép ảnh mẫu của từng tầng thành lưới để **nhìn bằng mắt**.
-
-**Đầu ra:** `PROFILE.md` (bảng phân bố), `profile.csv` (mỗi ảnh một dòng), `samples/*.jpg` (ảnh mẫu từng tầng).
-
-**Kiểm tra:** con số khớp với bài báo BDD (khoảng 53% ảnh ngày, 40% đêm; xe máy khoảng 0,2% số vật...). Nhóm xem lưới ảnh mẫu và ghi vài nhận xét vào báo cáo.
-
-**Kết quả (đã chạy ngày 09/12/2026, script [`scripts/step1_profile.py`](../scripts/step1_profile.py), khoảng 3 phút):**
-
-| Chỉ số | Giá trị |
+| Thành phần | Cách tính |
 |---|---|
-| Ảnh có nhãn | 79.863 (train 69.863 + val 10.000); 137 ảnh train không có nhãn, bỏ qua |
-| Số vật (10 lớp) | 1.472.300, trung bình 18,4 vật/ảnh (ít nhất 3, nhiều nhất 91) |
-| Thời điểm | Ngày 52,6% · Đêm 39,9% · Bình minh/hoàng hôn 7,3% · Không rõ 0,2% |
-| Thời tiết | Quang 53,5% · U ám 12,5% · **Không rõ 11,6%** · Tuyết 7,9% · Mưa 7,3% · Ít mây 7,0% · Sương mù 0,2% |
-| Cảnh | Phố 62,1% · Cao tốc 24,9% · Dân cư 11,7% · Khác 1,3% |
-| Mật độ | Thưa (≤ 10 vật) 22,6% · Vừa (11–25) 56,5% · Đông (> 25) 20,9% |
-| Vật nhỏ < 32 px | 55,2% số vật (< 16 px: 20,6%) |
-| Vật bị che | 47,3% |
-| Lớp | car 55,4% · traffic sign 18,7% · traffic light 14,5% · pedestrian 7,1% · truck 2,3% · bus 0,9% · bicycle 0,56% · rider 0,35% · **motorcycle 0,23%** (3.454 vật) · train 0,01% |
+| **Ảnh hưởng** | % lỗi vượt của điểm yếu trên tổng lỗi vượt |
+| **Sửa được** (1–3) | Theo loại lỗi, cột cuối của bảng trên |
+| **An toàn** (1–3) | 3: pedestrian, lớp yếu · 2: car, xe lớn · 1: traffic light, traffic sign |
 
-Kết quả khớp với bài báo BDD. Ảnh mẫu từng ô nằm ở [`results\samples\`](../results/samples/) (27 file, mỗi file 8 ảnh kèm số vật).
+Điểm yếu bị loại (ưu tiên = 0) nếu: ít hơn 30 lỗi trên test; không vượt mức chung; hoặc pool có ít hơn 2 × 300 ảnh chứa nhóm lớp đó (ước tính từ dự đoán, không nhìn nhãn).
 
-> Lưu ý kỹ thuật: file nhãn train 1,45 GB cần khoảng 8 GB RAM để đọc một lần. Máy ảo trên máy của nhóm chỉ có khoảng 4 GB, nên script sẽ được sửa để **đọc từng phần**, hoặc chạy trên Colab (12 GB RAM).
+**Đầu ra:** bảng 8 loại lỗi theo nhóm lớp, bảng xếp hạng điểm yếu, ảnh minh hoạ mỗi loại lỗi.
 
-### Bước 2 · Chia tập theo tầng
+### Bước 3 · Chạy thử quy mô nhỏ
 
-**Mục đích:** mọi tập đều có đủ các loại ảnh với tỉ lệ giống kho; pool đủ lớn để tìm lớp yếu.
+**Mục đích:** trả lời hai câu hỏi trước khi tốn tiền GPU: quy trình có chạy trọn vẹn trên dữ liệu thật không, và công thức chọn điểm yếu, chọn ảnh có làm đúng ý đồ không.
 
-**Tầng** = thời điểm (ngày / đêm / bình minh-hoàng hôn) × thời tiết (tốt / xấu / không rõ) × mật độ (thưa ≤ 10 vật / vừa 11–25 / đông > 25), tổng cộng **27 tầng**.
-
-> **Thay đổi so với bản đầu của plan (18 ô):** khảo sát cho thấy **11,6% ảnh không có thẻ thời tiết** ("undefined"). Không thể xếp chúng vào "tốt" hay "xấu", nên thời tiết có 3 nhóm: tốt (quang, ít mây, u ám), xấu (mưa, tuyết, sương mù), không rõ. Thời điểm "không rõ" chỉ có 172 ảnh (0,2%) nên gộp vào "ngày". Kết quả: 3 × 3 × 3 = 27 ô.
-
-#### 2.1 "Chia theo tầng, giữ tỉ lệ tự nhiên" nghĩa là gì: ví dụ có số
-
-"Tỉ lệ tự nhiên" nghĩa là kho có bao nhiêu phần trăm ảnh mỗi loại thì mỗi tập cũng lấy đúng bấy nhiêu phần trăm. Ví dụ đơn giản, chỉ xét thời điểm, dùng số của bài báo BDD:
-
-| Loại | Trong kho BDD | Tỉ lệ | base (× 3.000) | dev (× 1.000) | test (× 5.000) |
-|---|---:|---:|---:|---:|---:|
-| Ngày | 52.511 | 52,5% | 1.575 | 525 | 2.626 |
-| Đêm | 39.986 | 40,0% | 1.199 | 400 | 1.999 |
-| Bình minh / hoàng hôn | 7.285 | 7,3% | 219 | 73 | 364 |
-| Không rõ | 218 | 0,2% | 7 | 2 | 11 |
-| **Tổng** | 100.000 | | **3.000** | **1.000** | **5.000** |
-
-#### 2.2 Vì sao chia theo nhiều yếu tố mà không chỉ theo thời điểm
-
-**Chia theo một yếu tố thì chỉ yếu tố đó được đảm bảo.** Ở bảng trên, base chắc chắn có đúng 1.199 ảnh đêm. Nhưng trong 1.199 ảnh đó, bao nhiêu ảnh đông, bao nhiêu ảnh trời mưa vẫn là may rủi: kho có thể có 30% ảnh đêm là ảnh đông mà lần bốc lại ra 35%.
-
-Điều này quan trọng vì **mật độ ảnh ảnh hưởng mạnh tới kết quả**. Ở đợt trước, ảnh thưa (1–5 vật) bị sót 42%, còn ảnh đông (> 30 vật) bị sót 59%. Nếu test lỡ có nhiều ảnh đông hơn kho, điểm của model thấp đi mà không phải vì model kém. Nếu dev và test lệch nhau về mật độ, điểm yếu tìm được trên dev có thể không đúng trên test.
-
-**Các ô khóa cả 3 yếu tố cùng lúc.** Hình dung một bảng: hàng là thời điểm × thời tiết, cột là mật độ (bảng dưới rút gọn 6 hàng; bản thật có thêm 3 hàng "thời tiết không rõ", thành 27 ô):
-
-| | Thưa (≤ 10 vật) | Vừa (11–25) | Đông (> 25) |
-|---|---|---|---|
-| Ngày · trời tốt | ô 1 | ô 2 | ô 3 |
-| Ngày · trời xấu | ô 4 | ô 5 | ô 6 |
-| Đêm · trời tốt | ô 7 | ô 8 | ô 9 |
-| Đêm · trời xấu | ô 10 | ô 11 | ô 12 |
-| Bình minh/hoàng hôn · trời tốt | ô 13 | ô 14 | ô 15 |
-| Bình minh/hoàng hôn · trời xấu | ô 16 | ô 17 | ô 18 |
-
-"Trời xấu" = mưa, tuyết, sương mù. "Trời tốt" = quang, ít mây, u ám.
-
-Mỗi ô: **số ảnh lấy = (tỉ lệ của ô đó trong kho) × cỡ tập**, rồi chọn ngẫu nhiên (seed cố định) đúng số đó trong ô. Ví dụ **với số thật**: ô "đêm · trời tốt · đông" có 3.265 ảnh, chiếm 4,67% kho train, nên base lấy 4,67% × 3.000 = **140** ảnh, dev lấy **47**, pool lấy **935**. Bên kho val, ô này chiếm 4,86%, nên test lấy **243**. Làm vậy cho cả 27 ô thì mọi tập đều là **bản thu nhỏ của kho** theo cả 3 yếu tố. Phần làm tròn được dồn cho các ô có phần lẻ lớn nhất, để tổng luôn đúng 3.000 (hoặc 1.000, 5.000...).
-
-> **Bảng 27 ô với số thật** cho từng tập: xem mục 2.6.
-
-**Vì sao chọn đúng 3 yếu tố này, không thêm nữa?**
-- Đây là 3 thứ biết được cho mọi ảnh (thẻ có sẵn, số vật đếm được), và liên quan tới độ khó hoặc tới lát cắt sẽ báo cáo.
-- Không thêm lớp vật hay loại cảnh: càng nhiều yếu tố thì càng nhiều ô, và có ô chỉ còn vài ảnh. Ví dụ cả 100.000 ảnh chỉ có khoảng 181 ảnh sương mù. Ô quá nhỏ thì chia tỉ lệ không còn ý nghĩa. Ngay với 27 ô, đã có ô chỉ 31 ảnh ("đêm · không rõ · đông"); thêm yếu tố nữa sẽ có nhiều ô gần rỗng.
-
-#### 2.3 Chia theo tầng giúp được gì, và không giúp được gì
-
-- Với **tập lớn** (pool 20.000, test 5.000), chia ngẫu nhiên cũng ra tỉ lệ gần đúng, nên chia theo tầng chỉ giúp thêm một chút.
-- Lợi ích rõ nhất ở **tập nhỏ và nhóm hiếm**. Ví dụ dev 1.000 ảnh: bốc ngẫu nhiên thì nhóm bình minh (7,3%) có thể ra từ khoảng 57 đến 89 ảnh tùy lần bốc (khoảng 95%); chia theo tầng thì ra đúng 73.
-- Lợi ích lớn nhất là **giải thích được**: mỗi tập có bảng thành phần rõ ràng thay vì "ngẫu nhiên seed 42". Hỏi "3.000 ảnh base gồm những gì" thì có bảng trả lời ngay.
-- Chia theo tầng **không tự làm model học tốt hơn**. Phần đó do pool lớn hơn và vòng lặp chọn ảnh theo điểm yếu đảm nhận. Chia theo tầng là để các con số so sánh **đáng tin**.
-
-#### 2.4 Các tập
-
-| Tập | Lấy từ | Số ảnh | Dùng để | Cách lấy |
-|---|---|---:|---|---|
-| **base** | train | 3.000 | Train M0 | Theo tầng, giữ tỉ lệ tự nhiên |
-| **dev** | train | 1.000 | Chọn checkpoint, tìm điểm yếu mỗi vòng | Theo tầng |
-| **pool** | train | 20.000 | Kho chọn ảnh mỗi vòng (nhãn bị giấu) | Theo tầng |
-| **test** | val | 5.000 | Báo cáo mỗi vòng | Theo tầng |
-| **holdout** | val | 5.000 | Chỉ chạy một lần cuối | Phần còn lại của val |
-
-**Vì sao base giữ tỉ lệ tự nhiên, không làm giàu lớp yếu ngay từ đầu?** M0 là model "bình thường" làm điểm xuất phát chung. Việc bù điểm yếu là nhiệm vụ của vòng lặp, và nhờ vậy ta đo được vòng lặp đóng góp bao nhiêu.
-
-**Vì sao pool 20.000 mà không lấy hết 65.000 ảnh train còn lại?** Mỗi vòng phải chấm điểm toàn bộ pool, mỗi ảnh hai lần (ảnh gốc và ảnh lật). 20.000 ảnh đã có **918 xe máy, 1.277 rider, 2.065 xe đạp** (số thật), gấp khoảng 7 lần base, mà vẫn chấm xong trong thời gian hợp lý mỗi vòng. 45.863 ảnh train còn lại để dự trữ (`unused_train.txt`).
-
-**Đầu ra:** `splits/base.txt`, `dev.txt`, `pool.txt`, `test.txt`, `holdout.txt` và bảng `SPLIT.md` so tỉ lệ đêm, thời tiết xấu, ảnh đông, lớp yếu giữa các tập.
-
-**Kiểm tra:** không có ảnh trùng giữa các tập (script tự kiểm tra); tỉ lệ các tầng lệch nhau không quá 1–2 điểm phần trăm.
-
-#### 2.5 Vai trò của tập dev
-
-Hình dung: **dev là bài kiểm tra thử**, test là **đề thi thật**, holdout là **đề thi dự phòng còn niêm phong**. Học sinh làm bài kiểm tra thử bao nhiêu lần cũng được để biết mình yếu đâu. Đề thi thật chỉ dùng để chấm điểm, không được dùng để ôn.
-
-Dev có nhãn đầy đủ, **không bao giờ được đưa vào train**, và là nơi duy nhất ta được nhìn kết quả để **ra quyết định**:
-
-| Giai đoạn | Dev dùng để làm gì |
+| | Chạy thử quy mô nhỏ |
 |---|---|
-| Train M0 (Bước 5) | Sau mỗi epoch, Ultralytics chấm mAP trên dev → giữ checkpoint tốt nhất (`best.pt`) và **dừng sớm** khi 10 epoch liền không tăng. Giống vai trò của m0val 500 ảnh ở đợt trước, nhưng lớn hơn |
-| Sau M0 (Bước 6) | Chạy `hard_case_analysis.py` trên dev → bảng lỗi vượt mức → chọn **2 điểm yếu** cho vòng 1. Tính AP từng lớp trên dev → trọng số lớp cho tín hiệu chọn ảnh |
-| Train mỗi vòng (7d) | Chọn checkpoint tốt nhất trong 12 epoch, phát hiện sớm hiện tượng quên (mAP dev tụt ở epoch đầu) |
-| Sau mỗi vòng (7a, 7f) | Tìm điểm yếu cho vòng sau; **kiểm tra tụt**: lát cắt nào trên dev tụt quá 1 điểm thì vòng sau bù |
-| Điều chỉnh nếu cần | Mọi điều chỉnh (giảm lr, đổi tín hiệu chọn ảnh...) đều dựa trên dev, không dựa trên test |
+| Dữ liệu | train 700 · test 300 · val 100 · pool 1.000, bốc từ bên trong các tập chính thức |
+| Mỗi vòng | 100 ảnh mới (60 / 30 / 10). M2 = 100 mới + 150 cũ; M1 = 100 mới |
+| Máy | PC của nhóm, RTX 5050 8 GB, Docker + Jupyter |
 
-**Vì sao không dùng test cho các việc này?** Nếu nhìn test để chọn checkpoint hay chọn điểm yếu, ta vô tình "ôn đúng đề thi". Điểm test khi đó đẹp hơn thực tế và không còn khách quan. Tách dev ra thì test chỉ làm một việc: báo cáo.
+Số liệu ở quy mô nhỏ **chỉ dùng để phát hiện vấn đề**, không dùng để kết luận M1 hay M2 tốt hơn (val chỉ 100 ảnh).
 
-**Vì sao lấy dev từ train mà không từ val?** Val (10.000 ảnh) đã dành cho test và holdout. Train và val của BDD cùng phân bố, nên dev lấy từ train vẫn đại diện tốt, nhất là khi đã chia theo tầng.
+**Sáu chỉnh sửa nhóm chốt sau lần chạy thử đầu** ([QĐ-007](SO_QUYET_DINH.md#qđ-007)):
 
-**Công bằng giữa các nhánh:** Random, Targeted và Oracle dùng **cùng một** dev. Riêng nhánh Random dùng dev chỉ để chọn checkpoint, không dùng để chọn ảnh.
-
-**Giới hạn của dev 1.000 ảnh:** khoảng 18.600 vật, đủ để xếp hạng các nhóm lớn (vật nhỏ, bị che, ảnh đông, đêm). Nhưng lớp hiếm chỉ có **50 xe máy, 60 rider, 76 xe đạp**, nằm trong 98 ảnh (số thật sau khi chia), nên kết luận theo **từng** lớp hiếm trên dev còn nhiễu. Vì vậy điểm yếu được xét theo nhóm "lớp yếu" gộp 3 lớp (186 vật). Nếu nhóm muốn chắc hơn, có thể tăng dev lên 2.000 ảnh (lấy bớt từ pool).
-
-#### 2.6 Kết quả chia thật (đã chạy ngày 09/12/2026)
-
-Script: [`scripts/step2_split.py`](../scripts/step2_split.py), seed 42. Danh sách ảnh: [`results\splits\`](../results/splits/) (`base.txt`, `dev.txt`, `pool.txt`, `test.txt`, `holdout.txt`). Không có ảnh trùng giữa các tập (script tự kiểm tra).
-
-**a) Tổng quan:** tỉ lệ đêm, thời tiết xấu, ảnh đông, ảnh thưa của mỗi tập khớp với kho nguồn tới 0,1 điểm phần trăm.
-
-| Tập | Lấy từ | Số ảnh | Số vật | Vật/ảnh | Đêm | Thời tiết xấu | Ảnh đông | Ảnh thưa | Có lớp yếu | Xe máy | Rider | Xe đạp |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Kho train (nguồn) | train | 69.863 | 1.286.783 | 18.4 | 40.0% | 15.4% | 20.8% | 22.6% | 9.1% | 3.002 | 4.516 | 7.209 |
-| base | train | 3.000 | 55.017 | 18.3 | 40.0% | 15.4% | 20.8% | 22.6% | 9.5% | 132 | 209 | 321 |
-| dev | train | 1.000 | 18.309 | 18.3 | 40.0% | 15.3% | 20.8% | 22.6% | 9.8% | 50 | 60 | 76 |
-| pool | train | 20.000 | 368.259 | 18.4 | 40.0% | 15.4% | 20.8% | 22.6% | 9.1% | 918 | 1.277 | 2.065 |
-| Kho val (nguồn) | val | 10.000 | 185.517 | 18.6 | 39.3% | 15.2% | 21.3% | 22.4% | 8.8% | 452 | 649 | 1.007 |
-| test | val | 5.000 | 92.901 | 18.6 | 39.3% | 15.2% | 21.3% | 22.4% | 8.8% | 228 | 320 | 520 |
-| holdout | val | 5.000 | 92.616 | 18.5 | 39.2% | 15.2% | 21.3% | 22.4% | 8.8% | 224 | 329 | 487 |
-
-**b) Số ảnh từng ô:** đây là bảng trả lời câu hỏi "3.000 ảnh base gồm những ảnh gì".
-
-Mỗi ô ghi: **kho train → base / dev / pool** và **kho val → test / holdout**.
-
-| Thời điểm · thời tiết | Mật độ | Kho train | % | base | dev | pool | Kho val | % | test | holdout |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Ngày · tốt | thưa (≤10) | 4.446 | 6.36% | 191 | 64 | 1273 | 610 | 6.10% | 305 | 305 |
-| Ngày · tốt | vừa (11–25) | 13.551 | 19.40% | 582 | 194 | 3879 | 1.969 | 19.69% | 984 | 985 |
-| Ngày · tốt | đông (>25) | 6.272 | 8.98% | 269 | 90 | 1796 | 863 | 8.63% | 431 | 432 |
-| Ngày · xấu | thưa (≤10) | 1.193 | 1.71% | 51 | 17 | 342 | 181 | 1.81% | 91 | 90 |
-| Ngày · xấu | vừa (11–25) | 3.012 | 4.31% | 129 | 43 | 862 | 455 | 4.55% | 228 | 227 |
-| Ngày · xấu | đông (>25) | 1.241 | 1.78% | 53 | 18 | 355 | 188 | 1.88% | 94 | 94 |
-| Ngày · không rõ | thưa (≤10) | 1.500 | 2.15% | 64 | 22 | 429 | 201 | 2.01% | 100 | 101 |
-| Ngày · không rõ | vừa (11–25) | 3.656 | 5.23% | 157 | 52 | 1047 | 512 | 5.12% | 256 | 256 |
-| Ngày · không rõ | đông (>25) | 1.994 | 2.85% | 86 | 29 | 571 | 314 | 3.14% | 157 | 157 |
-| Đêm · tốt | thưa (≤10) | 6.338 | 9.07% | 272 | 91 | 1814 | 912 | 9.12% | 456 | 456 |
-| Đêm · tốt | vừa (11–25) | 13.402 | 19.18% | 576 | 192 | 3836 | 1.899 | 18.99% | 950 | 949 |
-| Đêm · tốt | đông (>25) | 3.265 | 4.67% | 140 | 47 | 935 | 486 | 4.86% | 243 | 243 |
-| Đêm · xấu | thưa (≤10) | 1.145 | 1.64% | 49 | 16 | 328 | 145 | 1.45% | 73 | 72 |
-| Đêm · xấu | vừa (11–25) | 2.864 | 4.10% | 123 | 41 | 820 | 347 | 3.47% | 174 | 173 |
-| Đêm · xấu | đông (>25) | 515 | 0.74% | 22 | 7 | 148 | 74 | 0.74% | 37 | 37 |
-| Đêm · không rõ | thưa (≤10) | 222 | 0.32% | 10 | 3 | 63 | 31 | 0.31% | 16 | 15 |
-| Đêm · không rõ | vừa (11–25) | 189 | 0.27% | 8 | 3 | 54 | 25 | 0.25% | 13 | 12 |
-| Đêm · không rõ | đông (>25) | 31 | 0.04% | 1 | 0 | 9 | 10 | 0.10% | 5 | 5 |
-| Bình minh/hoàng hôn · tốt | thưa (≤10) | 729 | 1.04% | 31 | 10 | 209 | 123 | 1.23% | 61 | 62 |
-| Bình minh/hoàng hôn · tốt | vừa (11–25) | 2.130 | 3.05% | 92 | 31 | 609 | 326 | 3.26% | 163 | 163 |
-| Bình minh/hoàng hôn · tốt | đông (>25) | 862 | 1.23% | 37 | 12 | 247 | 135 | 1.35% | 67 | 68 |
-| Bình minh/hoàng hôn · xấu | thưa (≤10) | 142 | 0.20% | 6 | 2 | 41 | 22 | 0.22% | 11 | 11 |
-| Bình minh/hoàng hôn · xấu | vừa (11–25) | 453 | 0.65% | 20 | 6 | 130 | 68 | 0.68% | 34 | 34 |
-| Bình minh/hoàng hôn · xấu | đông (>25) | 184 | 0.26% | 8 | 3 | 52 | 40 | 0.40% | 20 | 20 |
-| Bình minh/hoàng hôn · không rõ | thưa (≤10) | 85 | 0.12% | 4 | 1 | 24 | 17 | 0.17% | 8 | 9 |
-| Bình minh/hoàng hôn · không rõ | vừa (11–25) | 275 | 0.39% | 12 | 4 | 79 | 29 | 0.29% | 14 | 15 |
-| Bình minh/hoàng hôn · không rõ | đông (>25) | 167 | 0.24% | 7 | 2 | 48 | 18 | 0.18% | 9 | 9 |
-| **Tổng** | | 69.863 | 100% | 3000 | 1000 | 20.000 | 10.000 | 100% | 5.000 | 5.000 |
-
-Cách đọc một dòng, ví dụ "Đêm · tốt · vừa (11–25)": kho train có 13.402 ảnh kiểu này (19,18%), nên base lấy 576, dev 192, pool 3.836. Kho val có 1.899 ảnh (18,99%), nên test lấy 950, holdout 949.
-
-### Bước 3 · Chốt bộ lát cắt test
-
-**Mục đích:** trả lời góp ý số 3: test phải chọn có chủ đích, để kết quả thuyết phục.
-
-**Lát cắt khác với chia tập.** Lát cắt **không phải** một tập ảnh riêng. Nó là một "góc nhìn" lọc ra từ cùng 5.000 ảnh test, và một ảnh có thể thuộc nhiều lát cắt. Ví dụ một ảnh đêm có xe máy và 30 vật thuộc cùng lúc 3 lát cắt "đêm", "lớp yếu" và "ảnh đông". Khi chấm, model chạy **một lần** trên 5.000 ảnh, sau đó ta tính điểm riêng cho từng nhóm ảnh (hoặc từng nhóm vật, với lát cắt "vật nhỏ", "bị che").
-
-Ví dụ cách đọc kết quả (số giả định): trên lát cắt "có xe máy" gồm 250 ảnh test, recall của M0 là 15%, của Random sau 3 vòng là 19%, của Targeted là 27%. Khoảng tin cậy của chênh lệch Targeted − Random là [+4; +12] điểm, không chứa 0, nên kết luận được "nhắm điểm yếu giúp thật".
-
-> **Số ảnh và số vật thật của từng lát cắt** sẽ được điền vào bảng dưới sau Bước 1.
-
-**Nguyên tắc:**
-1. Lát cắt định nghĩa **chỉ bằng nhãn thật và thẻ ảnh**, không dựa vào lỗi của model nào, nên mọi model được chấm trên cùng một đề.
-2. Chốt **trước khi train**.
-3. Mỗi lát cắt cần tối thiểu khoảng 300 ảnh hoặc 500 vật. Lát cắt không đủ thì ghi "chỉ tham khảo".
-
-| Lát cắt | Định nghĩa | Theo dõi điều gì |
+| # | Vấn đề thấy ở lần chạy thử đầu | Chỉnh sửa |
 |---|---|---|
-| Tổng thể | Toàn bộ 5.000 ảnh test | Có quên kiến thức chung không |
-| Vật nhỏ | Từng vật < 32 px | Điểm yếu số 1 |
-| Ảnh nhiều vật nhỏ | ≥ 60% vật < 32 px | Như trên, ở cấp ảnh |
-| Ảnh đông | > 25 vật | Ca khó đợt trước |
-| Ảnh thưa | ≤ 10 vật | Bắt lỗi "báo nhầm tăng" |
-| Bị che | Từng vật bị che | Hệ số 1,11 ở đợt trước |
-| Lớp yếu | Ảnh có rider / xe máy / xe đạp | Điểm yếu số 2 |
-| Từng lớp yếu | Ảnh có rider; có xe máy; có xe đạp | Tách riêng từng lớp |
-| Đêm | Thẻ "night" | Kiểm chứng lại giả định ban đầu |
-| Bình minh / hoàng hôn | Thẻ "dawn/dusk" | Ánh sáng khó |
-| Thời tiết xấu | Mưa, tuyết, sương mù | Kiểm chứng lại |
-| Cao tốc | Thẻ "highway" | Vật xa, nhỏ |
+| 1 | Quy tắc tự động chọn lại "L1 × xe lớn" ở cả 6 lượt dù lỗi gần như đứng yên | Mỗi vòng có **phiếu phân tích**, đọc xong mới chốt điểm yếu |
+| 2 | "L2 × car" thực chất chọn ảnh nhiều xe, không phải ảnh có hộp xe lệch | **Điểm ảnh riêng cho từng loại lỗi** (mục 8) |
+| 3 | Không biết ảnh chọn có trúng không | **Đo hệ số trúng** sau khi mở nhãn |
+| 4 | Cả hai nhánh tụt khoảng 2,5 điểm dưới M0 ngay vòng 1, báo nhầm tăng vọt | **Fine-tune nhẹ tay hơn:** lr0 0,0003 → 0,0001, warmup 1 → 2, khoá 10 lớp đầu, áp dụng cho cả M1 và M2 |
+| 5 | "Ảnh hưởng" chia ba theo thứ hạng nên quá thô | Ảnh hưởng là **số liên tục** (% lỗi vượt), tối thiểu 30 lỗi, "đủ ảnh" thành điều kiện loại |
+| 6 | Ngưỡng 2 và 4 cố định là lớp yếu, trong khi điểm yếu được nhắm là xe lớn | Ngưỡng 2 và 4 đo trên **nhóm lớp được nhắm nhiều lượt nhất** |
 
-**Số thật của từng lát cắt** (đã chạy ngày 09/12/2026):
+Sau khi sửa, chạy lại quy mô nhỏ để xác nhận rồi mới sang Bước 4.
 
-Cấp *ảnh*: số ảnh thỏa điều kiện (kèm số vật trong các ảnh đó). Cấp *vật*: số vật thỏa điều kiện.
+### Bước 4 · Vòng lặp chính thức
 
-| Lát cắt | Cấp | test | holdout | dev |
-|---|---|---:|---:|---:|
-| Tổng thể | ảnh | 5.000 ảnh (92.901 vật) | 5.000 ảnh (92.616 vật) | 1.000 ảnh (18.309 vật) |
-| Vật nhỏ (<32 px) | vật | 51.510 vật | 51.210 vật | 10.175 vật |
-| Vật rất nhỏ (<16 px) | vật | 19.077 vật | 19.035 vật | 3.849 vật |
-| Vật bị che | vật | 43.758 vật | 43.898 vật | 8.863 vật |
-| Ảnh nhiều vật nhỏ (≥60% vật <32 px) | ảnh | 1.933 ảnh (41.196 vật) | 1.950 ảnh (41.473 vật) | 406 ảnh (8.492 vật) |
-| Ảnh đông (>25 vật) | ảnh | 1.063 ảnh (35.070 vật) | 1.065 ảnh (34.605 vật) | 208 ảnh (6.758 vật) |
-| Ảnh thưa (≤10 vật) | ảnh | 1.121 ảnh (8.024 vật) | 1.121 ảnh (8.110 vật) | 226 ảnh (1.700 vật) |
-| Có lớp yếu (rider/xe máy/xe đạp) | ảnh | 441 ảnh (10.920 vật) | 442 ảnh (10.909 vật) | 98 ảnh (2.403 vật) |
-| Có rider | ảnh | 261 ảnh (6.603 vật) | 254 ảnh (6.653 vật) | 52 ảnh (1.316 vật) |
-| Có xe máy | ảnh | 171 ảnh (3.913 vật) | 163 ảnh (3.622 vật) | 40 ảnh (910 vật) |
-| Có xe đạp | ảnh | 289 ảnh (7.603 vật) | 289 ảnh (7.606 vật) | 57 ảnh (1.511 vật) |
-| Có bus | ảnh | 614 ảnh (13.406 vật) | 628 ảnh (13.685 vật) | 138 ảnh (2.954 vật) |
-| Đêm | ảnh | 1.967 ảnh (32.471 vật) | 1.962 ảnh (32.480 vật) | 400 ảnh (6.497 vật) |
-| Bình minh/hoàng hôn | ảnh | 387 ảnh (7.560 vật) | 391 ảnh (7.405 vật) | 71 ảnh (1.424 vật) |
-| Thời tiết xấu (mưa/tuyết/sương) | ảnh | 762 ảnh (13.950 vật) | 758 ảnh (13.736 vật) | 153 ảnh (2.694 vật) |
-| Cao tốc | ảnh | 1.234 ảnh (18.186 vật) | 1.265 ảnh (18.211 vật) | 244 ảnh (3.595 vật) |
+Mỗi vòng, với mỗi nhánh, theo thứ tự:
 
-**Nhận xét:**
-- Phần lớn lát cắt đủ mẫu (vài trăm tới vài nghìn ảnh, hoặc hàng chục nghìn vật).
-- **Từng lớp yếu riêng lẻ chưa đủ 300 ảnh trên test**: có xe máy 171 ảnh (228 xe máy), có rider 261 ảnh (320 rider), có xe đạp 289 ảnh (520 xe đạp). Vì vậy **lát cắt chính là "Có lớp yếu" gộp** (441 ảnh, 1.068 vật lớp yếu); từng lớp riêng chỉ để tham khảo, kèm khoảng tin cậy.
-- Lát cắt "vật nhỏ", "vật bị che" tính theo **vật**, nên rất nhiều mẫu (51.510 vật nhỏ trên test).
+1. **Phiếu phân tích:** đo model hiện tại của nhánh trên test, phân 8 loại lỗi, xếp hạng điểm yếu, so lỗi đã nhắm với vòng trước, tính hệ số trúng của vòng trước, xem nhóm lớp nào đang tụt recall so với M0.
+2. **Chốt 2 điểm yếu:** M2 theo quy tắc ở dưới, ghi lý do vào file riêng. M1 tự động lấy 2 điểm yếu ưu tiên cao nhất.
+3. **Chọn 1.000 ảnh** từ phần pool còn lại, không nhìn nhãn (mục 8).
+4. **Mở nhãn** 1.000 ảnh đó và đo hệ số trúng.
+5. **Fine-tune** từ model vòng trước của chính nhánh đó (mục 9).
 
-Cách làm này giống cách ngành ADAS kiểm thử theo **kịch bản**: không chỉ một con số chung mà chấm từng tình huống xe sẽ gặp.
+**Quy tắc nhóm chốt điểm yếu cho M2** (viết sẵn từ bài học chạy thử, áp dụng như nhau ở cả 3 vòng):
 
-**Đầu ra (đã có):** [`results/slices.csv`](../results/slices.csv) (số ảnh, số vật mỗi lát cắt trên test, holdout, dev) và [`results/slices_test/*.txt`](../results/slices_test/) (danh sách ảnh mỗi lát cắt trên test).
+1. Chỉ xét điểm yếu có ưu tiên > 0 theo điều kiện loại ở Bước 2.
+2. **Loại** điểm yếu đã nhắm từ 2 vòng trở lên mà lỗi chưa giảm ít nhất 5% so với lúc bắt đầu nhắm.
+3. **Loại** điểm yếu vừa nhắm ở vòng trước mà hệ số trúng < 1,5 và lỗi không giảm.
+4. Nhóm lớp đang **tụt recall ≥ 1 điểm** so với M0 (trên test) được nhân ưu tiên × 1,5, để sửa tác dụng phụ.
+5. Chọn 2 điểm yếu ưu tiên cao nhất, thuộc **2 nhóm lớp khác nhau**, **tối đa 1 điểm yếu vật nhỏ** (L3 hoặc L4). Thiếu ứng viên thì nới dần: giới hạn vật nhỏ → khác nhóm → lấy điểm yếu bị loại có lỗi vượt lớn nhất.
 
-**Hard subset của đợt trước** vẫn được chạy lại để so với đợt trước, nhưng không còn là bằng chứng chính.
+Cố định quy tắc trước giúp cách chốt **lặp lại được**, không phụ thuộc cảm tính từng vòng. Nếu muốn đổi lựa chọn, có thể dừng giữa hai vòng và chốt tay, mọi lý do vẫn được ghi lại.
 
-### Bước 4 · Đóng gói dữ liệu lên Drive
+**M1 tự chạy vòng lặp riêng**, dùng model của chính nó để tìm lỗi và chọn ảnh, thay vì dùng lại ảnh M2 đã chọn. Đây là cách một người làm thực tế sẽ dùng, nên phép so là "phương pháp với phương pháp" ([QĐ-008](SO_QUYET_DINH.md#qđ-008)).
 
-**Mục đích:** Colab chỉ đọc được dữ liệu trên Drive. Nếu nhóm train trên PC (mục 10.1) thì vẫn chuyển nhãn và chia thư mục như dưới đây, chỉ bỏ phần đưa lên Drive.
+### Bước 5 · Chấm cuối
 
-**Cách làm:** trên máy của nhóm, chuyển nhãn sang định dạng YOLO cho đúng 34.000 ảnh đã chia, rồi nén theo từng tập (`base.zip`, `dev.zip`, `pool.zip`, `test.zip`, `holdout.zip`) và đưa lên `MyDrive/m35/data/`. Tổng dung lượng ước tính khoảng 2,3 GB.
-
-- Nhãn của **pool** được lưu **riêng** (`pool_labels.zip`). Notebook chỉ giải nén nhãn của những ảnh đã được chọn. Đây là cách "giấu nhãn" để đảm bảo nhánh Targeted không nhìn thấy đáp án.
-- `prepare_data.py` cần sửa 3 chỗ: đọc ảnh trong thư mục con, đọc danh sách tập từ `splits/*.txt`, và đọc file nhãn lớn theo từng phần.
-
-**Kiểm tra:** vẽ hộp lên 10 ảnh ngẫu nhiên của mỗi tập để chắc chuyển đổi đúng; đếm số ảnh và số file nhãn khớp nhau.
-
-### Bước 5 · Train M0
-
-**Cách làm:** YOLO11n pretrained COCO, train trên base 3.000 ảnh, 960 px, AdamW, chọn checkpoint theo dev, dừng sớm khi 10 epoch liên tiếp không cải thiện (tối đa 60 epoch).
-
-**Đầu ra:** `M0.pt`, log train, đường cong mAP theo epoch.
-
-**Kiểm tra:** đường cong mAP trên dev đã đi ngang (hội tụ). Ghi lại thời gian mỗi epoch để ước tính chính xác thời gian các bước sau.
-
-### Bước 6 · Đánh giá M0 và tìm điểm yếu đầu tiên
-
-**Cách làm:**
-1. Chạy M0 trên **test**, ra bảng theo từng lát cắt. Đây là "điểm xuất phát" của cả 3 nhánh.
-2. Chạy `hard_case_analysis.py` trên **dev** để xếp hạng nhóm lỗi theo lỗi vượt mức.
-3. Áp dụng quy tắc chọn điểm yếu (mục 7.2) để ra 2 điểm yếu cho vòng 1.
-
-**Đầu ra:** `results/M0_test_slices.csv`, `weakness/round0.csv`, một dòng đầu tiên trong `NHAT_KY_VONG_LAP.md` (nhật ký).
-
-### Bước 7 · Vòng lặp active learning
-
-Mỗi nhánh (Random, Targeted, Oracle) chạy riêng 3 vòng, **cùng xuất phát từ M0**:
-
-| Vòng | Ảnh đã có nhãn | Thêm | Sau vòng |
-|---|---:|---:|---:|
-| 1 | 3.000 | +500 | 3.500 |
-| 2 | 3.500 | +500 | 4.000 |
-| 3 | 4.000 | +500 | 4.500 |
-
-Mỗi vòng gồm 6 bước nhỏ:
-
-```mermaid
-flowchart LR
-    a["7a · Tìm điểm yếu<br/>(model vòng trước, trên dev)"] --> b["7b · Chọn 500 ảnh<br/>(theo nhánh)"]
-    b --> c["7c · Mở nhãn<br/>500 ảnh"]
-    c --> d["7d · Train tiếp<br/>trên toàn bộ ảnh có nhãn"]
-    d --> e["7e · Đánh giá<br/>dev + test theo lát cắt"]
-    e --> f["7f · Ghi nhật ký<br/>+ kiểm tra tụt"]
-    f --> a
-```
-
-- **7a.** Chạy `hard_case_analysis.py` của model vòng trước trên dev → bảng điểm yếu.
-- **7b.** Chọn 500 ảnh từ pool theo cách của nhánh (giải thích kỹ ở mục 7).
-- **7c.** Giải nén nhãn đúng 500 ảnh đó từ `pool_labels.zip`, rút 500 ảnh khỏi pool.
-- **7d.** Train tiếp từ checkpoint vòng trước (mục 8).
-- **7e.** Đánh giá trên dev và test, ra bảng theo lát cắt.
-- **7f.** Ghi vào nhật ký: điểm yếu nào được chọn, vì sao, chọn ảnh ra sao (bao nhiêu ảnh có lớp yếu, bao nhiêu ảnh thưa...), kết quả thay đổi thế nào. Nếu một lát cắt **khác** tụt quá 1 điểm so với vòng trước, vòng sau thêm ảnh của lát cắt đó vào phần ngẫu nhiên.
-
-Nhật ký chính là phần trả lời góp ý số 2: "sau mỗi lần train biết model yếu ở đâu và có kế hoạch train điểm yếu đó".
-
-**Lưu tiến độ:** sau mỗi vòng lưu checkpoint, danh sách ảnh đã chọn và bảng điểm lên Drive. Khi Colab bị ngắt, notebook tự chạy tiếp từ vòng dang dở (như notebook đợt trước).
-
-### Bước 8 · Đánh giá cuối
-
-1. Bảng tổng hợp 3 nhánh × 4 thời điểm (M0, vòng 1, 2, 3) × các lát cắt trên test.
-2. **Khoảng tin cậy 95%** bằng bootstrap: lấy mẫu lại ảnh test 1.000 lần, tính chênh lệch Targeted − Random. Chênh lệch có khoảng tin cậy không chứa 0 thì mới gọi là "tốt hơn thật".
-3. Đường cong mAP50 theo **số ảnh** và theo **số hộp** đã gán nhãn; tính diện tích dưới đường cong (AUC).
-4. **Holdout:** chỉ chạy model cuối của mỗi nhánh, một lần duy nhất.
-5. Chạy lại Hard subset đợt trước để nối tiếp với báo cáo cũ.
-
-### Bước 9 (tùy chọn) · Augmentation và domain adaptation
-
-Chỉ làm nếu còn thời gian GPU, và cần mentor xác nhận ý của 2 khái niệm.
-
-- **Augmentation:** so M0 mặc định với M0 + dán thêm vật lớp yếu (copy-paste) trên cùng dữ liệu. Nếu có ích thì bật trong vòng nào có điểm yếu là lớp yếu.
-- **Domain adaptation ngày → đêm:** train một model chỉ trên ảnh ngày, đo khoảng cách trên lát cắt đêm, rồi thử thu hẹp bằng 300 ảnh đêm: ngẫu nhiên, chọn bằng active learning, hoặc nhãn giả.
-
-### Bước 10 · Báo cáo
-
-Cấu trúc báo cáo: (1) khảo sát dữ liệu và cách chia; (2) bộ test lát cắt; (3) M0 mới so với M0 đợt trước; (4) nhật ký vòng lặp; (5) đường cong và bảng kết quả kèm khoảng tin cậy; (6) kết luận theo ngưỡng đã chốt; (7) hạn chế và hướng tiếp.
+Chấm **M0, M1 và M2 ở cả 3 vòng** cùng một cách trên val 1.000 ảnh niêm phong và val đầy đủ 10.000 ảnh (chi tiết ở mục 10). Đối chiếu 4 ngưỡng thành công trên val 1.000 ảnh, đúng như đã chốt.
 
 ---
 
-## 7. Cách chọn ảnh mỗi vòng (giải thích kỹ)
+## 8. Cách chọn ảnh mỗi vòng
 
-### 7.1 Nguyên tắc chung
+### 8.1 Thành phần 1.000 ảnh
 
-- Nhánh **Targeted không được đọc nhãn của pool.** Nó chỉ được dùng: ảnh, thẻ ảnh (thời tiết, thời điểm, cảnh) và dự đoán của model. Thẻ ảnh được phép dùng vì gắn thẻ ảnh rẻ hơn rất nhiều so với vẽ hộp từng vật.
-- Mọi nhánh chọn **đúng 500 ảnh** mỗi vòng, từ cùng một pool (đã trừ ảnh nhánh đó chọn ở vòng trước).
-- Không cộng dồn điểm theo số vật, để tránh lặp lại lỗi "chỉ chọn ảnh đông" của đợt trước.
+| Phần | Số ảnh | Điểm của ảnh (không nhìn nhãn) |
+|---|---:|---|
+| Điểm yếu 1 | 300 | Theo loại lỗi của điểm yếu (bảng 8.2) |
+| Điểm yếu 2 | 300 | Theo loại lỗi của điểm yếu |
+| Bất định | 300 | Trung bình top-10 hộp của ½ × [entropy lớp + (1 − IoU giữa ảnh gốc và ảnh lật)] |
+| Ngẫu nhiên | 100 | Bốc ngẫu nhiên |
 
-### 7.2 Quy tắc chọn điểm yếu (đầu vào của nhánh Targeted và Oracle)
+Tỉ lệ 60 / 30 / 10 giữ nguyên từ đợt trước. Mỗi vòng lấy 10% pool, nên sau 3 vòng còn 70% pool để chọn.
 
-1. Lấy bảng lỗi vượt mức trên dev của model vòng trước.
-2. Chỉ xét các nhóm **sửa được bằng thêm ảnh**: lớp yếu, từng lớp riêng, vật nhỏ, bị che, ảnh đông, ảnh thưa (khi báo nhầm tăng), đêm, thời tiết xấu.
-3. Chọn **2 nhóm có lỗi vượt mức cao nhất**. Ghi lý do vào nhật ký.
-4. Nếu một nhóm đã được nhắm 2 vòng liền mà không cải thiện trên dev, vòng sau chuyển sang nhóm kế tiếp. Trường hợp này ghi rõ "thêm ảnh không giúp", và nó là gợi ý cho cách sửa khác như augmentation.
+### 8.2 Điểm ảnh theo loại lỗi
 
-Dự kiến vòng 1 sẽ là **lớp yếu** và **vật nhỏ**, theo số liệu đợt trước. Nhưng ta để dữ liệu dev của M0 mới quyết định, không đoán trước.
+| Loại lỗi của điểm yếu | Điểm của ảnh |
+|---|---|
+| L1 nhận nhầm lớp | Tổng min(tin cậy) của các cặp hộp **khác lớp** chồng nhau (IoU ≥ 0,6), có một hộp thuộc nhóm. Model đặt hai nhãn lên cùng một vật nghĩa là đang phân vân |
+| L5 bị che | Tổng tin cậy hộp của nhóm bị hộp khác chồng lên (IoU ≥ 0,3) |
+| L6 điều kiện khó | Tổng tin cậy hộp của nhóm, chỉ tính ảnh đêm hoặc trời xấu |
+| L2, L3, L4, L7 | Tổng tin cậy hộp của nhóm (tin cậy ≥ 0,05) |
 
-### 7.3 Nhánh Targeted: 500 ảnh gồm 3 phần
+L2 dùng tổng tin cậy thay cho cách so ảnh lật, vì ở lần chạy thử cách so ảnh lật chỉ trúng 0,7 lần, kém cả chọn bừa.
 
-```mermaid
-flowchart TD
-    P["Pool còn lại<br/>(nhãn bị giấu)"] --> S["Model vòng trước chạy trên pool<br/>ảnh gốc + ảnh lật, conf thấp 0,05"]
-    S --> T1["Phần 1 · 300 ảnh<br/>nhắm 2 điểm yếu"]
-    S --> T2["Phần 2 · 150 ảnh<br/>model không chắc chắn nhất"]
-    P --> T3["Phần 3 · 50 ảnh<br/>ngẫu nhiên"]
-    T1 & T2 & T3 --> D["Lọc trùng lặp<br/>(đa dạng)"] --> O["500 ảnh"]
-```
+### 8.3 Lọc đa dạng
 
-**Phần 1 · 300 ảnh nhắm điểm yếu (150 ảnh cho mỗi điểm yếu).** Mỗi loại điểm yếu có một "tín hiệu" để đoán ảnh nào chứa nó khi chưa có nhãn:
+Mỗi phần lấy dư **4 lần** số ảnh cần làm ứng viên, rồi lọc bằng **k-center** trên đặc trưng ảnh, mỗi tầng **không quá 40%** số ảnh của phần đó. Mục đích: không dồn vào một kiểu ảnh.
 
-| Điểm yếu | Tín hiệu chọn ảnh (không cần nhãn) | Giải thích |
-|---|---|---|
-| Lớp yếu (rider, xe máy, xe đạp) | Tổng conf các hộp lớp yếu mà model dự đoán ở conf 0,05–0,5 | Model "mơ hồ thấy" xe máy, nhiều khả năng ảnh có xe máy mà model chưa chắc. Đây đúng là ảnh cần học |
-| Vật nhỏ | Số hộp nhỏ (< 32 px) model dự đoán ở conf thấp, **cộng** số vật model thấy ở 1280 px mà không thấy ở 960 px | Vật chỉ hiện ra khi phóng to là vật nhỏ model đang bỏ sót |
-| Bị che / ảnh đông | Số cặp hộp chồng lên nhau (IoU > 0,3) ở conf thấp | Hộp chồng nhau là dấu hiệu vật che nhau |
-| Ảnh thưa (khi báo nhầm tăng) | Ảnh model dự đoán ≤ 10 hộp | Dạy model rằng nền trống thì không ra hộp |
-| Đêm / thời tiết xấu | Thẻ ảnh | Thẻ có sẵn, rẻ |
+### 8.4 Kiểm tra sau mỗi lần chọn
 
-Trong mỗi điểm yếu, ta xếp ảnh theo tín hiệu, lấy top 600 (gấp 4 lần số cần), rồi lọc đa dạng còn 150 (mục 7.5).
-
-**Phần 2 · 150 ảnh model không chắc chắn nhất.** Phần này bắt những lỗi chưa nằm trong 2 điểm yếu đã chọn:
-
-- Với mỗi hộp dự đoán: **độ không chắc** = entropy của conf (cao nhất khi conf ≈ 0,5) và **độ không nhất quán** = 1 − IoU với hộp tương ứng ở ảnh lật. Hai số này lấy trung bình.
-- Điểm của ảnh = **trung bình 10 hộp điểm cao nhất**. Dùng trung bình thay vì tổng để ảnh đông không tự động thắng.
-- Lấy top 600, lọc đa dạng còn 150.
-
-Độ không nhất quán khi lật ảnh bắt được lỗi **hộp lệch**, chiếm 36% lỗi ở đợt trước mà conf không đo được.
-
-**Phần 3 · 50 ảnh ngẫu nhiên.** Giữ cho tập train không bị lệch hẳn về một kiểu ảnh, và để model không quên ảnh "bình thường". Đây là cách xử lý lỗi báo nhầm tăng của M_hard đợt trước.
-
-### 7.4 Nhánh Oracle
-
-Giống hệt Targeted về cấu trúc (300 / 150 / 50), nhưng tín hiệu dùng **nhãn thật**:
-
-- Phần 1: số vật thật thuộc điểm yếu trong ảnh, ví dụ số xe máy thật, số vật nhỏ thật.
-- Phần 2: tỉ lệ sót thật của model trên ảnh (không dùng điểm khó FN + 0,5·FP vì nó đo độ đông).
-
-Oracle cho biết: nếu biết trước đáp án thì chọn tốt đến đâu. Khoảng cách Targeted → Oracle là cái giá của việc không có nhãn.
-
-### 7.5 Lọc đa dạng
-
-Chọn top theo điểm dễ lấy nhiều ảnh gần giống nhau, ví dụ cùng một đoạn phố đông. Cách lọc:
-
-1. Lấy vector đặc trưng của mỗi ảnh từ backbone của model (`model.embed()` trong Ultralytics).
-2. Chọn tham lam: mỗi lần lấy ảnh **xa nhất** so với các ảnh đã có trong tập train và các ảnh đã chọn (k-center greedy).
-3. Giới hạn: không quá 40% số ảnh chọn thuộc cùng một tầng.
-
-### 7.6 Kiểm tra sau mỗi lần chọn
-
-Ghi vào nhật ký (tính bằng nhãn **sau khi** đã mở, chỉ để kiểm tra, không dùng để chọn):
-
-- Trong 500 ảnh vừa chọn có bao nhiêu xe máy, rider, xe đạp, vật nhỏ, so với 500 ảnh của Random. Đây là bằng chứng trực tiếp rằng tín hiệu chọn ảnh hoạt động.
-- Số vật trung bình mỗi ảnh. Nếu quá cao so với Random thì cách chọn đang thiên về ảnh đông.
-- Tương quan giữa điểm chọn và số hộp. Nếu trên 0,8 thì cảnh báo.
+Sau khi mở nhãn, đếm cho từng phần: số vật, vật lớp yếu, truck + bus, pedestrian, ảnh đêm, ảnh đông, và **hệ số trúng** của từng điểm yếu. Phần điểm yếu phải đạt **≥ 1,5**; phần bất định và ngẫu nhiên kỳ vọng quanh 1.
 
 ---
 
-## 8. Kế hoạch train trong vòng lặp
+## 9. Kế hoạch train
 
-### 8.1 Train lại từ đầu hay train tiếp?
+| | M0 | Fine-tune mỗi vòng (M1 và M2) |
+|---|---|---|
+| Khởi tạo | YOLO11n, trọng số COCO | Model vòng trước của chính nhánh |
+| Ảnh, batch, optimizer | 960 px, 16, AdamW | Giống M0 |
+| Epoch | 60 | 12 |
+| lr0, warmup | 0,001, 3 epoch | 0,0001, 2 epoch |
+| Lịch lr | cosine | cosine, lrf 0,1 |
+| Khác | | Khoá 10 lớp đầu (backbone), tắt mosaic 3 epoch cuối |
+| Chọn checkpoint | Tốt nhất trên test | Tốt nhất trên test |
 
-| Cách | Ưu | Nhược | Chọn? |
+**Dữ liệu fine-tune mỗi vòng:**
+
+- **M2:** 1.000 ảnh mới của vòng + 1.500 ảnh cũ. Ảnh cũ bốc lại mỗi vòng theo tầng, từ train và ảnh đã chọn ở các vòng trước, để model ôn được nhiều ảnh cũ khác nhau.
+- **M1:** chỉ 1.000 ảnh mới của vòng.
+
+Tỉ lệ 60 / 40 được hiểu là tỉ lệ **trong tập fine-tune của từng vòng**. Cách hiểu "60 / 40 trên toàn bộ dữ liệu có nhãn" không khả thi: với train 7.000 ảnh, ảnh mới phải lên tới khoảng 4.667.
+
+**Dấu hiệu cần dừng và xem lại:** mAP50 trên test tụt dưới M0 sau vòng 1; báo nhầm (L8) tăng liên tục qua các vòng; checkpoint tốt nhất luôn rơi vào 1–2 epoch đầu.
+
+---
+
+## 10. Đánh giá và ngưỡng thành công
+
+### 10.1 Chỉ số
+
+- mAP50 tổng trên **9 lớp** (bỏ lớp train vì quá hiếm), IoU 0,5.
+- Precision và recall ở ngưỡng tin cậy 0,25.
+- AP và recall theo lớp, theo nhóm lớp, theo vật nhỏ < 32 px, theo ảnh đêm.
+- Bảng 8 loại lỗi của từng model.
+- Khoảng tin cậy 95% bằng **bootstrap ghép cặp 1.000 lần** trên ảnh. Chênh lệch có ý nghĩa khi khoảng tin cậy không chứa 0, đánh dấu `*`.
+
+### 10.2 Ngưỡng thành công (chốt trước khi chạy chính thức, đo trên val 1.000 ảnh)
+
+| # | Ngưỡng | Ý nghĩa |
+|---|---|---|
+| 1 | M2 cuối > M0 về mAP50 tổng, khoảng tin cậy 95% không chứa 0 | Vòng lặp có ích |
+| 2 | Nhóm lớp được M2 nhắm nhiều lượt nhất: recall M2 − M0 ≥ +3 điểm | Sửa đúng chỗ |
+| 3 | M2 cuối hơn M1 cuối về mAP50 tổng | Ôn ảnh cũ chống quên |
+| 4 | Ở nhóm lớp đó, recall M2 không kém M1 quá 1 điểm | Ôn ảnh cũ không làm mất phần sửa lỗi |
+
+Ngưỡng 3 và 4 cùng đạt nghĩa là M2 vừa sửa được lỗi vừa không quên.
+
+---
+
+## 11. Thời gian và tài nguyên
+
+| Việc | Máy | Ước tính khi lập kế hoạch |
+|---|---|---|
+| Chạy thử quy mô nhỏ (toàn bộ quy trình) | PC của nhóm, RTX 5050 8 GB, Docker + Jupyter | 45–60 phút |
+| Chạy chính thức: M0, 3 vòng × 2 nhánh, chấm cuối | GPU thuê RTX 4090 24 GB | 2,5–4 giờ |
+
+**Môi trường:**
+
+- Docker image PyTorch có CUDA 12.8 (RTX 5050 là dòng Blackwell), `ultralytics==8.4.235`, JupyterLab ([`docker/`](../docker/)).
+- Chạy chính thức bằng một lệnh, chạy nền, bị ngắt thì chạy lại đúng lệnh đó: xem [HUONG_DAN_RUNPOD.md](HUONG_DAN_RUNPOD.md).
+- Chỉ mang lên GPU thuê đúng các ảnh cần dùng (khoảng 21.000 ảnh), không mang cả BDD100K.
+
+---
+
+## 12. Rủi ro và cách xử lý
+
+| Rủi ro | Cách xử lý |
+|---|---|
+| Fine-tune làm model "sốc", tụt dưới M0 ở vòng 1 | Đã thấy ở lần chạy thử đầu. Dùng lr nhỏ, warmup 2, khoá backbone cho cả hai nhánh |
+| Ảnh chọn không đúng loại lỗi | Điểm ảnh riêng theo loại lỗi; đo hệ số trúng mỗi vòng |
+| Chọn lại mãi một điểm yếu không giảm | Quy tắc 2 và 3 tự loại điểm yếu đó |
+| Pool không đủ ảnh cho lớp yếu | Điều kiện loại "pool < 2 × 300 ảnh"; ghi lại là hạn chế |
+| val 1.000 ảnh quá ít vật lớp hiếm | Chấm thêm trên val đầy đủ 10.000 ảnh |
+| Phiên GPU thuê bị ngắt giữa chừng | Mỗi bước lưu kết quả ra đĩa. Chạy lại lệnh: M0 tiếp từ `last.pt`, vòng đang dở train lại từ đầu vòng, giữ nguyên ảnh đã chọn |
+| Hết RAM khi đọc ảnh | Giảm số worker (8 → 4) |
+| Khoá 10 lớp có thể quá bảo thủ với 2.500 ảnh fine-tune | Giữ nguyên để so được với lần chạy thử; nếu M2 không lên, đây là thứ thử đầu tiên ở đợt sau |
+| Mỗi nhánh chỉ train một lần (một seed) | Báo cáo khoảng tin cậy bootstrap; ghi là hạn chế |
+
+---
+
+## 13. Danh sách việc và file đầu ra
+
+| # | Việc | Code | Đầu ra |
 |---|---|---|---|
-| Train lại từ COCO mỗi vòng | Sạch, không bị quên | Tốn gấp 3–4 lần | Không (chỉ kiểm tra lại ở cuối nếu dư GPU) |
-| **Train tiếp từ checkpoint vòng trước, trên toàn bộ ảnh đã có nhãn** | Rẻ; không quên vì dữ liệu cũ vẫn còn | Có thể kém hơn train mới một chút | **Có** |
-| Fine-tune chỉ trên ảnh mới + một ít ảnh cũ | Rẻ nhất | Chính là lỗi quên của đợt trước | Không |
+| 1 | Dựng Docker, kiểm tra GPU trên PC | `docker/` | Môi trường chạy thử |
+| 2 | Chia tập, chuyển nhãn YOLO | `src/split.py`, `src/prepare.py` | Danh sách ảnh từng tập, `SPLIT.md` |
+| 3 | Train M0, phân loại lỗi, xếp ưu tiên | `src/cli.py m0`, `src/errors.py` | M0, bảng lỗi `loi_*.md/json` |
+| 4 | Chạy thử quy mô nhỏ, sửa công thức | `notebooks/chay_thu.ipynb` | Danh sách 6 chỉnh sửa |
+| 5 | Đóng gói dữ liệu cho GPU thuê | `src/pack.py` | Gói dữ liệu và notebook |
+| 6 | Vòng lặp chính thức 3 vòng × 2 nhánh | `src/loop.py`, `src/cli.py tat-ca` | 6 model, `PHAN_TICH_VONG_1–3.md`, `LY_DO_CHOT_VONG_1–3.md`, `NHAT_KY.md` |
+| 7 | Chấm cuối trên val và val đầy đủ | `src/evaluate.py`, `src/report.py` | `KET_QUA.md`, `cham_val_cuoi.md`, `cham_val_full_cuoi.md` |
+| 8 | Viết báo cáo | `tools/build_pdf.py` | Báo cáo chi tiết, báo cáo tóm tắt, trang web demo |
 
-### 8.2 Thiết lập mỗi vòng
+Sơ đồ module và luồng dữ liệu xem [KIEN_TRUC.md](KIEN_TRUC.md); đặc tả từng hàm xem [DAC_TA_THIET_KE.md](DAC_TA_THIET_KE.md); kiểm thử xem [KIEM_THU.md](KIEM_THU.md).
 
-| Tham số | Giá trị | Vì sao |
+---
+
+## 14. Trạng thái thực hiện
+
+**Cập nhật 13/12/2026: đã hoàn thành cả 5 bước.** Báo cáo: [chi tiết](bao-cao/BAO_CAO_DOT_CUOI.md) · [tóm tắt](bao-cao/BAO_CAO_TOM_TAT.md).
+
+| Bước | Trạng thái | Kết quả chính |
 |---|---|---|
-| Khởi tạo | Checkpoint tốt nhất của vòng trước (vòng 1: M0) | Train tiếp |
-| Dữ liệu train | base + tất cả ảnh đã chọn tới vòng này | Không quên kiến thức cũ |
-| Dữ liệu val | dev 1.000 | Chọn checkpoint; không đụng test |
-| Optimizer | AdamW (giống M0) | Tránh cú nhảy của đợt trước |
-| lr0 | 0,0003, cosine xuống 10% | Nhỏ hơn đỉnh của M0 |
-| Warmup | 1 epoch | Tránh sốc ở epoch đầu |
-| Epoch | 12 | Đủ để học ảnh mới, vừa thời gian |
-| Ảnh | 960 px, batch 16 (giảm 8 nếu thiếu bộ nhớ) | |
-| Augmentation | Mặc định Ultralytics; tắt mosaic 3 epoch cuối | Giống M0 |
-| Seed | 42 (Random thêm 43) | |
+| 1 · Chia tập | Xong | Tỉ lệ ảnh đêm, thời tiết xấu, ảnh đông, ảnh thưa của mọi tập khớp kho tới 0,1 điểm % |
+| 2 · M0 và phân loại lỗi | Xong | M0 train đủ 60 epoch, checkpoint tốt nhất ở epoch 42 (chọn trên test); mAP50 val 50,0, val đầy đủ 48,8. Báo nhầm L8 chiếm 35% tổng lỗi, vật nhỏ L3 + L4 chiếm 34% |
+| 3 · Chạy thử quy mô nhỏ | Xong | Phát hiện 6 vấn đề, sửa xong. Sau sửa: M2 vòng 3 hơn M0 +4,4 điểm trên val 100 ảnh |
+| 4 · Vòng lặp chính thức | Xong | Hệ số trúng của mọi phần điểm yếu từ 1,9 đến 3,0. Quy tắc tự loại bỏ L1 × xe lớn và L2 × car ở vòng 3 |
+| 5 · Chấm cuối | Xong | Bảng dưới |
 
-**Điều kiện công bằng:** 3 nhánh dùng **y hệt** thiết lập trên. Chỉ khác 500 ảnh được chọn mỗi vòng.
+**Kết quả chính** (mAP50, 9 lớp):
 
-### 8.3 Dấu hiệu cần dừng và xem lại
+| Model | Val 1.000 ảnh | Val đầy đủ 10.000 ảnh |
+|---|---:|---:|
+| M0 | 50,0 | 48,8 |
+| M1 vòng 3 | 49,3 | 49,2 |
+| **M2 vòng 3** | **51,1** (+1,1, KTC [+0,0; +2,3]) | **49,5** (+0,7\*) |
 
-- mAP trên dev tụt quá 1 điểm ngay epoch đầu của một vòng: lr vẫn quá cao, giảm còn 0,0001.
-- Một nhánh bị lỗi giữa chừng: chạy lại đúng vòng đó từ checkpoint đã lưu, không chạy lại từ đầu.
+**Đối chiếu ngưỡng thành công:** đạt **3/4**.
 
----
-
-## 9. Đánh giá và ngưỡng thành công
-
-### 9.1 Chỉ số
-
-| Chỉ số | Đo trên | Ghi chú |
+| # | Kết quả | Đạt? |
 |---|---|---|
-| mAP50, mAP50-95 | test (tổng thể + từng lát cắt) | Không phụ thuộc ngưỡng conf |
-| Recall, số hộp báo nhầm ở conf 0,25 | test, từng lát cắt | Cùng ngưỡng cho mọi model |
-| Tỉ lệ sót theo nhóm | test (`hard_case_analysis.py`) | So với đợt trước |
-| AUC đường cong theo số ảnh và theo số hộp | test | Tổng hợp cả 3 vòng |
-| Khoảng tin cậy 95% (bootstrap) | test | Cho mọi chênh lệch Targeted − Random |
+| 1 | M2 − M0 = +1,1, KTC [+0,0; +2,3]; trên val đầy đủ +0,7\* | Đạt (sát biên) |
+| 2 | Nhóm xe lớn (nhắm 3 lượt): recall +1,0 | Chưa đạt |
+| 3 | M2 hơn M1 +1,8 | Đạt |
+| 4 | Nhóm xe lớn: recall M2 hơn M1 2,0 điểm | Đạt |
 
-### 9.2 Ngưỡng thành công (đề xuất, chốt ở Bước 0)
+**Khác với kế hoạch:**
 
-Dự án được coi là **thành công** khi đạt cả 3 điều:
+- Tổng thời gian chạy chính thức khoảng **2 giờ 47 phút**, trong khoảng ước tính. Bước chậm nhất là bootstrap trên val đầy đủ (62 phút, chạy trên 1 nhân CPU).
+- Bước chọn ảnh làm đúng, nhưng thêm 1.000 ảnh mỗi vòng với lr nhỏ chưa đủ để giảm chính lỗi được nhắm. Phần cải thiện lan rộng ra nhiều lớp.
+- Mọi điểm yếu thuộc lớp yếu đều bị loại vì pool chỉ có khoảng 590 ảnh model thấy lớp yếu, ít hơn 600 ảnh cần.
 
-1. **Targeted tốt hơn Random trên lát cắt điểm yếu:** sau vòng 3, recall trên lát cắt "lớp yếu" (hoặc điểm yếu chính mà vòng lặp đã nhắm) cao hơn Random **≥ 3 điểm**, khoảng tin cậy không chứa 0.
-2. **Không đánh đổi chỗ khác:** mAP50 tổng thể trên test của Targeted **không thấp hơn** Random quá 0,5 điểm, và không lát cắt nào tụt quá 1 điểm so với Random.
-3. **Hơn hẳn M0:** model cuối của Targeted có mAP50 tổng thể trên test cao hơn M0 mới (khác đợt trước, khi model fine-tune thấp hơn M0).
-
-**Kết quả phụ cần báo cáo dù đạt hay không:** số ảnh Targeted cần để bằng mAP cuối của Random (tức công gán nhãn tiết kiệm được); khoảng cách Targeted → Oracle; kết quả trên holdout.
-
-Nếu không đạt, báo cáo vẫn có giá trị khi trình bày trung thực, ví dụ "nhắm lớp yếu có tác dụng nhưng vật nhỏ thì thêm ảnh không giúp, cần sửa bằng độ phân giải".
-
----
-
-## 10. Thời gian và tài nguyên
-
-**Tính theo "ảnh·epoch" (số ảnh × số epoch), để quy đổi khi đã đo được tốc độ thật ở Bước 5:**
-
-| Hạng mục | Ảnh·epoch |
-|---|---:|
-| M0: 3.000 ảnh × khoảng 40 epoch | 120.000 |
-| Một nhánh, 3 vòng × 12 epoch × (3.500 + 4.000 + 4.500) | 144.000 |
-| 3 nhánh + 1 seed Random | 576.000 |
-| **Tổng train** | **≈ 700.000** |
-| Chấm điểm pool: 20.000 ảnh × 2 lần × 3 vòng × 2 nhánh (Random không cần) | ≈ 240.000 lần dự đoán (nhanh hơn train nhiều) |
-| Đánh giá: 6.000 ảnh × 4 thời điểm × 4 lần chạy | ≈ 96.000 lần dự đoán |
-
-**Ước tính thô:** khoảng **8–15 giờ GPU T4**, chia thành 5–7 phiên Colab. Con số chính xác sẽ tính lại sau khi đo tốc độ train của M0.
-
-**Nếu thiếu GPU** (theo thứ tự cắt giảm):
-1. Bỏ seed thứ hai của Random.
-2. Giảm còn 10 epoch mỗi vòng.
-3. Chạy vòng lặp ở 640 px, chỉ dùng 960 px cho model cuối.
-4. Giảm còn 2 vòng.
-
-**Lưu trữ:** khoảng 2,5 GB dữ liệu trên Drive, cộng checkpoint (mỗi file khoảng 6 MB) và kết quả.
-
-### 10.1 PC với RTX 5050 hay Colab T4?
-
-| | PC RTX 5050 (8 GB) | Colab miễn phí T4 (16 GB) |
-|---|---|---|
-| Sức tính (FP32) | 13,2 TFLOPS | 8,1 TFLOPS |
-| Băng thông bộ nhớ | 320 GB/s | 320 GB/s |
-| VRAM | 8 GB: YOLO11n ở 960 px cần batch 8–16 | 16 GB: dư |
-| Tốc độ train ước tính | Nhanh hơn T4 khoảng 1,3–1,6 lần (ước tính từ thông số, cần đo) | Mốc so sánh |
-| Giới hạn phiên | Không; chạy qua đêm được | Bị ngắt sau vài giờ, có ngày không được cấp GPU |
-| Dữ liệu | 80.000 ảnh và nhãn đã ở sẵn trên máy | Phải đưa khoảng 2,5 GB lên Drive, rồi chép vào Colab mỗi phiên |
-| Cài đặt | Cần PyTorch ≥ 2.7 bản CUDA 12.8 (card đời Blackwell) | Có sẵn |
-
-**Đề xuất:** train chính trên PC, giữ Colab làm dự phòng. Trước khi chốt, chạy thử: cài PyTorch bản CUDA 12.8, train M0 1 epoch ở 960 px với batch 16 để đo thời gian mỗi epoch và kiểm tra có tràn VRAM không. Tràn thì dùng batch 8.
-
-Lưu ý: PC phải bật suốt lúc train và không dùng GPU cho việc nặng khác.
-
----
-
-## 11. Rủi ro và cách xử lý
-
-| Rủi ro | Dấu hiệu | Cách xử lý |
-|---|---|---|
-| Random khó thắng trên BDD100K (đã có paper ghi nhận) | Đường cong Targeted và Random chồng nhau | Vẫn là kết quả hợp lệ. Xem tiếp lát cắt điểm yếu, nơi khác biệt rõ hơn |
-| Tín hiệu chọn ảnh không chứa điểm yếu | Mục 7.6: 500 ảnh chọn có số xe máy không hơn Random | Đổi tín hiệu (ví dụ dùng độ giống với ảnh mẫu lớp yếu) |
-| Chọn lệch về ảnh đông | Tương quan điểm với số hộp > 0,8 | Đã dùng trung bình top-10 và lọc đa dạng; báo cáo thêm theo số hộp |
-| Lộ nhãn pool vào nhánh Targeted | Targeted gần bằng Oracle một cách khó tin | Nhãn pool để trong file riêng, chỉ giải nén ảnh đã chọn |
-| Bị quên giữa các vòng | mAP dev tụt ở epoch đầu | Giảm lr; đã train trên toàn bộ dữ liệu cũ |
-| Colab ngắt giữa chừng | — | Lưu tiến độ sau mỗi vòng; notebook tự chạy tiếp |
-| Hết bộ nhớ ở 960 px | Lỗi CUDA OOM | batch 8 |
-| Kết quả nhiễu vì chỉ một seed | Chênh lệch nhỏ | Khoảng tin cậy bootstrap + seed thứ hai cho Random |
-
----
-
-## 12. Danh sách việc cần làm và file sẽ tạo
-
-| # | Việc | File | Trạng thái |
-|---|---|---|---|
-| 1 | Cấu hình | [`configs/config.yaml`](../configs/config.yaml) | **Xong** |
-| 2 | Khảo sát dữ liệu (đọc nhãn từng phần) | [`scripts/bdd_stream.py`](../scripts/bdd_stream.py), `step1_profile.py` | **Xong** |
-| 3 | Chia tập theo tầng + lát cắt | [`scripts/step2_split.py`](../scripts/step2_split.py) | **Xong** |
-| 4 | Chuyển nhãn + đóng gói, giấu nhãn pool | `prepare_data.py` (sửa) | Chưa làm |
-| 5 | Chấm điểm và chọn ảnh 3 nhánh | [`scripts/al_round.py`](../scripts/al_round.py) | Chưa làm |
-| 6 | Đánh giá theo lát cắt + bootstrap | [`scripts/eval_slices.py`](../scripts/eval_slices.py) | Chưa làm |
-| 7 | Notebook chạy toàn bộ vòng lặp, tự chạy tiếp khi ngắt | notebook vòng lặp (thay bằng [`scripts/al_round.py`](../scripts/al_round.py)) | Chưa làm |
-| 8 | Nhật ký vòng lặp (tự sinh) | `NHAT_KY_VONG_LAP.md` | Chưa làm |
-| 9 | Hướng dẫn chạy | hướng dẫn chạy (nay ở `README.md`) | Chưa làm |
-| 10 | Báo cáo | [`docs/BAO_CAO.md`](BAO_CAO.md) | Sau khi có kết quả |
-
-**Thứ tự làm khi nhóm chốt:** 1 → 2–3 (chạy trên máy, xem kết quả khảo sát cùng nhóm) → 4 → 5–7 (kiểm tra trên dữ liệu nhỏ trước) → chạy trên Colab.
-
----
-
-## 13. Những điểm còn mở
-
-1. **Ngưỡng thành công** ở mục 9.2: nhóm có muốn đổi con số không?
-2. **Mentor** muốn nói đúng "image augmentation" và "domain adaptation" không? Có muốn làm Bước 9 không?
-3. **Chạy ở đâu:** nhóm có PC với RTX 5050 8 GB. Đề xuất: train chính trên PC (nhanh hơn T4, không giới hạn phiên, dữ liệu đã ở sẵn trên máy), Colab làm dự phòng. Cần chạy thử 1 epoch trên PC trước khi chốt (xem mục 10.1).
-4. **Tỉ lệ 300 / 150 / 50** trong nhánh Targeted: giữ nguyên hay đổi?
+**Quyết định sau đợt:** dùng fine-tune có replay làm cách cập nhật model mặc định ([QĐ-009](SO_QUYET_DINH.md#qđ-009)). Hướng tiếp theo xem mục 8.5 của [báo cáo chi tiết](bao-cao/BAO_CAO_DOT_CUOI.md#85-hướng-tiếp-theo).

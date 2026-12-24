@@ -1,0 +1,57 @@
+# M35 · Cấu hình (Bước 0). Chốt trước khi train; mọi thay đổi ghi lại kèm lý do.
+project: M35_hard_example_finetuning
+seed: 42
+seed_random_extra: 43          # dự kiến chạy thêm 1 seed cho Random; đã quyết định không chạy (báo cáo, mục 12.4)
+
+data:
+  root: data/bdd100k              # tương đối so với thư mục gốc repo
+  labels: [labels/bdd100k_labels_images_train.json, labels/bdd100k_labels_images_val.json]
+  images: images_hf/images/100k  # train/<thư mục con>/*.jpg, val/<thư mục con>/*.jpg
+  classes: [pedestrian, rider, car, truck, bus, train, motorcycle, bicycle, traffic light, traffic sign]
+
+split:                          # Bước 2 (đã chạy 09/12/2026, xem results/SPLIT.md)
+  strata: [timeofday, weather_group, density]   # 3 × 3 × 3 = 27 ô
+  timeofday: {Ngày: [daytime, undefined], Đêm: [night], Bình minh/hoàng hôn: [dawn/dusk]}
+  weather_group: {tốt: [clear, partly cloudy, overcast], xấu: [rainy, snowy, foggy], không rõ: [undefined]}
+  density: {thưa: "<=10", vừa: "11-25", đông: ">25"}   # số vật / ảnh
+  sizes: {base: 3000, dev: 1000, pool: 20000, test: 5000, holdout: 5000}
+  source: {base: train, dev: train, pool: train, test: val, holdout: val}
+
+model:
+  weights: yolo11n.pt           # pretrained COCO
+  imgsz: 960
+  batch: 16                     # 09/12: chạy được với workers=4 (VRAM 5,7 GB). Lần lỗi đầu do 8 workers làm Windows hết bộ nhớ ảo, không phải VRAM
+  optimizer: AdamW
+  amp: true
+
+m0:
+  epochs_max: 60
+  patience: 60                  # 09/12: patience 10 dừng ở epoch 41, trước giai đoạn tắt mosaic → train đủ 60, best.pt chọn theo dev
+  lr0: 0.001
+  warmup_epochs: 3
+  cos_lr: true
+
+active_learning:
+  rounds: 3
+  budget_per_round: 500
+  branches: [random, targeted, oracle]
+  targeted_split: {weakness: 300, uncertainty: 150, random: 50}
+  n_weaknesses: 2
+  candidate_factor: 4           # lấy top 4× rồi lọc đa dạng (k-center)
+  max_share_per_stratum: 0.4
+  predict_conf: 0.05
+  topk_box_mean: 10
+  round_train: {init: previous_best, data: all_labeled, epochs: 12, lr0: 0.0003, lrf: 0.1,
+                warmup_epochs: 1, cos_lr: true, close_mosaic: 3}
+
+eval:
+  match_iou: 0.5
+  conf_for_counts: 0.25
+  bootstrap: 1000
+  slices_file: results/slices_test/   # danh sách ảnh từng lát cắt test
+
+success:                         # chốt trước Bước 5
+  weak_slice_recall_gain_vs_random: 3.0     # điểm, khoảng tin cậy 95% không chứa 0
+  max_overall_map50_drop_vs_random: 0.5     # điểm
+  max_any_slice_drop_vs_random: 1.0         # điểm
+  final_targeted_beats_m0_overall: true

@@ -1,0 +1,4 @@
+# Chỉ cần cho kiểm thử (pytest). Không cần GPU, không cần ultralytics, không cần BDD100K.
+numpy>=1.26
+pyyaml>=6.0
+pytest>=8.0

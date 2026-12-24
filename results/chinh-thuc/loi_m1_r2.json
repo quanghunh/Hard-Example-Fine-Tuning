@@ -1,0 +1,956 @@
+{
+ "model": "m1_r2",
+ "n_tp": 34573,
+ "n_fn": 20679,
+ "n_fp": 10720,
+ "by_type": {
+  "L7": 297,
+  "L5": 2110,
+  "L2": 6039,
+  "L1": 757,
+  "L4": 5313,
+  "L3": 5749,
+  "L6": 414,
+  "L8": 10720
+ },
+ "by_type_group": {
+  "L7|traffic sign": 156,
+  "L5|traffic sign": 225,
+  "L2|car": 3869,
+  "L5|car": 1077,
+  "L1|xe lớn": 392,
+  "L4|traffic sign": 1532,
+  "L7|car": 16,
+  "L4|traffic light": 576,
+  "L3|traffic sign": 2065,
+  "L1|car": 113,
+  "L7|traffic light": 51,
+  "L4|pedestrian": 807,
+  "L3|pedestrian": 372,
+  "L4|xe lớn": 138,
+  "L4|car": 2136,
+  "L3|car": 1708,
+  "L4|lớp yếu": 124,
+  "L3|traffic light": 1528,
+  "L2|pedestrian": 444,
+  "L5|pedestrian": 319,
+  "L2|traffic sign": 583,
+  "L5|xe lớn": 300,
+  "L1|traffic light": 45,
+  "L1|traffic sign": 76,
+  "L2|traffic light": 1065,
+  "L1|pedestrian": 58,
+  "L7|pedestrian": 57,
+  "L1|lớp yếu": 73,
+  "L2|xe lớn": 47,
+  "L5|lớp yếu": 153,
+  "L5|traffic light": 36,
+  "L7|xe lớn": 7,
+  "L3|lớp yếu": 44,
+  "L3|xe lớn": 32,
+  "L6|traffic sign": 147,
+  "L6|traffic light": 42,
+  "L6|xe lớn": 11,
+  "L6|pedestrian": 102,
+  "L6|car": 100,
+  "L2|lớp yếu": 31,
+  "L7|lớp yếu": 10,
+  "L6|lớp yếu": 12,
+  "L8|traffic sign": 2247,
+  "L8|car": 5192,
+  "L8|traffic light": 2099,
+  "L8|xe lớn": 343,
+  "L8|pedestrian": 703,
+  "L8|lớp yếu": 136
+ },
+ "n_obj": {
+  "traffic sign": 10423,
+  "car": 30295,
+  "xe lớn": 1754,
+  "traffic light": 8066,
+  "pedestrian": 4101,
+  "lớp yếu": 613
+ },
+ "chosen": [
+  {
+   "type": "L1",
+   "group": "xe lớn",
+   "priority": 54,
+   "excess": 367.9686889162383,
+   "cond": null
+  },
+  {
+   "type": "L2",
+   "group": "car",
+   "priority": 36,
+   "excess": 557.7804061391444,
+   "cond": null
+  }
+ ],
+ "ranking": [
+  {
+   "type": "L1",
+   "group": "xe lớn",
+   "count": 392,
+   "n_obj": 1754,
+   "excess": 367.9686889162383,
+   "rate": 0.2234891676168757,
+   "impact": 3,
+   "fixable": 3,
+   "safety": 2,
+   "pool_candidates": 1900,
+   "supply": 3,
+   "priority": 54,
+   "key": [
+    "xe lớn",
+    null
+   ]
+  },
+  {
+   "type": "L2",
+   "group": "car",
+   "count": 3869,
+   "n_obj": 30295,
+   "excess": 557.7804061391444,
+   "rate": 0.12771084337349398,
+   "impact": 3,
+   "fixable": 2,
+   "safety": 2,
+   "pool_candidates": 7846,
+   "supply": 3,
+   "priority": 36,
+   "key": [
+    "car",
+    null
+   ]
+  },
+  {
+   "type": "L5",
+   "group": "xe lớn",
+   "count": 300,
+   "n_obj": 1754,
+   "excess": 233.01708535437632,
+   "rate": 0.17103762827822122,
+   "impact": 3,
+   "fixable": 2,
+   "safety": 2,
+   "pool_candidates": 1900,
+   "supply": 3,
+   "priority": 36,
+   "key": [
+    "xe lớn",
+    null
+   ]
+  },
+  {
+   "type": "L5",
+   "group": "pedestrian",
+   "count": 319,
+   "n_obj": 4101,
+   "excess": 162.38829363642944,
+   "rate": 0.07778590587661546,
+   "impact": 2,
+   "fixable": 2,
+   "safety": 3,
+   "pool_candidates": 1874,
+   "supply": 3,
+   "priority": 36,
+   "key": [
+    "pedestrian",
+    null
+   ]
+  },
+  {
+   "type": "L4",
+   "group": "pedestrian",
+   "count": 807,
+   "n_obj": 4101,
+   "excess": 412.650238905379,
+   "rate": 0.196781272860278,
+   "impact": 3,
+   "fixable": 1,
+   "safety": 3,
+   "pool_candidates": 1874,
+   "supply": 3,
+   "priority": 27,
+   "key": [
+    "pedestrian",
+    null
+   ]
+  },
+  {
+   "type": "L7",
+   "group": "pedestrian",
+   "count": 57,
+   "n_obj": 4101,
+   "excess": 34.955603417070876,
+   "rate": 0.013899049012435992,
+   "impact": 1,
+   "fixable": 3,
+   "safety": 3,
+   "pool_candidates": 1874,
+   "supply": 3,
+   "priority": 27,
+   "key": [
+    "pedestrian",
+    null
+   ]
+  },
+  {
+   "type": "L1",
+   "group": "pedestrian",
+   "count": 58,
+   "n_obj": 4101,
+   "excess": 1.812766958662131,
+   "rate": 0.014142891977566447,
+   "impact": 1,
+   "fixable": 3,
+   "safety": 3,
+   "pool_candidates": 1874,
+   "supply": 3,
+   "priority": 27,
+   "key": [
+    "pedestrian",
+    null
+   ]
+  },
+  {
+   "type": "L5",
+   "group": "lớp yếu",
+   "count": 153,
+   "n_obj": 613,
+   "excess": 129.59034967060015,
+   "rate": 0.2495921696574225,
+   "impact": 2,
+   "fixable": 2,
+   "safety": 3,
+   "pool_candidates": 404,
+   "supply": 2,
+   "priority": 24,
+   "key": [
+    "lớp yếu",
+    null
+   ]
+  },
+  {
+   "type": "L6",
+   "group": "pedestrian",
+   "count": 102,
+   "n_obj": 4101,
+   "excess": 71.27144718743213,
+   "rate": 0.02487198244330651,
+   "impact": 2,
+   "fixable": 2,
+   "safety": 3,
+   "pool_candidates": 686,
+   "supply": 2,
+   "priority": 24,
+   "key": [
+    "pedestrian",
+    "khó"
+   ]
+  },
+  {
+   "type": "L7",
+   "group": "traffic sign",
+   "count": 156,
+   "n_obj": 10423,
+   "excess": 99.9725077825237,
+   "rate": 0.014966900124724168,
+   "impact": 2,
+   "fixable": 3,
+   "safety": 1,
+   "pool_candidates": 6489,
+   "supply": 3,
+   "priority": 18,
+   "key": [
+    "traffic sign",
+    null
+   ]
+  },
+  {
+   "type": "L1",
+   "group": "lớp yếu",
+   "count": 73,
+   "n_obj": 613,
+   "excess": 64.60137189603996,
+   "rate": 0.11908646003262642,
+   "impact": 1,
+   "fixable": 3,
+   "safety": 3,
+   "pool_candidates": 404,
+   "supply": 2,
+   "priority": 18,
+   "key": [
+    "lớp yếu",
+    null
+   ]
+  },
+  {
+   "type": "L7",
+   "group": "lớp yếu",
+   "count": 10,
+   "n_obj": 613,
+   "excess": 6.704897560269312,
+   "rate": 0.01631321370309951,
+   "impact": 1,
+   "fixable": 3,
+   "safety": 3,
+   "pool_candidates": 404,
+   "supply": 2,
+   "priority": 18,
+   "key": [
+    "lớp yếu",
+    null
+   ]
+  },
+  {
+   "type": "L2",
+   "group": "traffic light",
+   "count": 1065,
+   "n_obj": 8066,
+   "excess": 183.39256497502356,
+   "rate": 0.13203570543020085,
+   "impact": 2,
+   "fixable": 2,
+   "safety": 1,
+   "pool_candidates": 4357,
+   "supply": 3,
+   "priority": 12,
+   "key": [
+    "traffic light",
+    null
+   ]
+  },
+  {
+   "type": "L6",
+   "group": "traffic sign",
+   "count": 147,
+   "n_obj": 10423,
+   "excess": 68.90107145442698,
+   "rate": 0.014103425117528543,
+   "impact": 2,
+   "fixable": 2,
+   "safety": 1,
+   "pool_candidates": 3458,
+   "supply": 3,
+   "priority": 12,
+   "key": [
+    "traffic sign",
+    "khó"
+   ]
+  },
+  {
+   "type": "L4",
+   "group": "lớp yếu",
+   "count": 124,
+   "n_obj": 613,
+   "excess": 65.05427857815101,
+   "rate": 0.20228384991843393,
+   "impact": 2,
+   "fixable": 1,
+   "safety": 3,
+   "pool_candidates": 404,
+   "supply": 2,
+   "priority": 12,
+   "key": [
+    "lớp yếu",
+    null
+   ]
+  },
+  {
+   "type": "L3",
+   "group": "traffic sign",
+   "count": 2065,
+   "n_obj": 10423,
+   "excess": 980.4813038442048,
+   "rate": 0.19811954331766285,
+   "impact": 3,
+   "fixable": 1,
+   "safety": 1,
+   "pool_candidates": 6489,
+   "supply": 3,
+   "priority": 9,
+   "key": [
+    "traffic sign",
+    null
+   ]
+  },
+  {
+   "type": "L3",
+   "group": "traffic light",
+   "count": 1528,
+   "n_obj": 8066,
+   "excess": 688.7284080214291,
+   "rate": 0.18943714356558394,
+   "impact": 3,
+   "fixable": 1,
+   "safety": 1,
+   "pool_candidates": 4357,
+   "supply": 3,
+   "priority": 9,
+   "key": [
+    "traffic light",
+    null
+   ]
+  },
+  {
+   "type": "L8",
+   "group": "traffic light",
+   "count": 2099,
+   "n_obj": 8066,
+   "excess": 534.0336639397669,
+   "rate": 0.26022811802628315,
+   "impact": 3,
+   "fixable": 1,
+   "safety": 1,
+   "pool_candidates": 4357,
+   "supply": 3,
+   "priority": 9,
+   "key": [
+    "traffic light",
+    null
+   ]
+  },
+  {
+   "type": "L4",
+   "group": "traffic sign",
+   "count": 1532,
+   "n_obj": 10423,
+   "excess": 529.7304169984797,
+   "rate": 0.14698263455818864,
+   "impact": 3,
+   "fixable": 1,
+   "safety": 1,
+   "pool_candidates": 6489,
+   "supply": 3,
+   "priority": 9,
+   "key": [
+    "traffic sign",
+    null
+   ]
+  },
+  {
+   "type": "L7",
+   "group": "traffic light",
+   "count": 51,
+   "n_obj": 8066,
+   "excess": 7.642257293853618,
+   "rate": 0.006322836598065956,
+   "impact": 1,
+   "fixable": 3,
+   "safety": 1,
+   "pool_candidates": 4357,
+   "supply": 3,
+   "priority": 9,
+   "key": [
+    "traffic light",
+    null
+   ]
+  },
+  {
+   "type": "L8",
+   "group": "traffic sign",
+   "count": 2247,
+   "n_obj": 10423,
+   "excess": 224.72822703250563,
+   "rate": 0.21558092679650773,
+   "impact": 2,
+   "fixable": 1,
+   "safety": 1,
+   "pool_candidates": 6489,
+   "supply": 3,
+   "priority": 6,
+   "key": [
+    "traffic sign",
+    null
+   ]
+  },
+  {
+   "type": "L8",
+   "group": "lớp yếu",
+   "count": 136,
+   "n_obj": 613,
+   "excess": 17.06566278143778,
+   "rate": 0.22185970636215335,
+   "impact": 1,
+   "fixable": 1,
+   "safety": 3,
+   "pool_candidates": 404,
+   "supply": 2,
+   "priority": 6,
+   "key": [
+    "lớp yếu",
+    null
+   ]
+  },
+  {
+   "type": "L6",
+   "group": "lớp yếu",
+   "count": 12,
+   "n_obj": 613,
+   "excess": 7.406826902193586,
+   "rate": 0.01957585644371941,
+   "impact": 1,
+   "fixable": 2,
+   "safety": 3,
+   "pool_candidates": 127,
+   "supply": 1,
+   "priority": 6,
+   "key": [
+    "lớp yếu",
+    "khó"
+   ]
+  },
+  {
+   "type": "L8",
+   "group": "xe lớn",
+   "count": 343,
+   "n_obj": 1754,
+   "excess": 2.6886990516180163,
+   "rate": 0.19555302166476624,
+   "impact": 1,
+   "fixable": 1,
+   "safety": 2,
+   "pool_candidates": 1900,
+   "supply": 3,
+   "priority": 6,
+   "key": [
+    "xe lớn",
+    null
+   ]
+  },
+  {
+   "type": "L6",
+   "group": "xe lớn",
+   "count": 11,
+   "n_obj": 1754,
+   "excess": -2.142619271700571,
+   "rate": 0.006271379703534778,
+   "impact": 0,
+   "fixable": 2,
+   "safety": 2,
+   "pool_candidates": 669,
+   "supply": 2,
+   "priority": 0,
+   "key": [
+    "xe lớn",
+    "khó"
+   ]
+  },
+  {
+   "type": "L7",
+   "group": "xe lớn",
+   "count": 7,
+   "n_obj": 1754,
+   "excess": -2.428400781872149,
+   "rate": 0.003990877993158495,
+   "impact": 0,
+   "fixable": 3,
+   "safety": 2,
+   "pool_candidates": 1900,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "xe lớn",
+    null
+   ]
+  },
+  {
+   "type": "L2",
+   "group": "pedestrian",
+   "count": 444,
+   "n_obj": 4101,
+   "excess": -4.236063852892187,
+   "rate": 0.10826627651792246,
+   "impact": 0,
+   "fixable": 2,
+   "safety": 3,
+   "pool_candidates": 1874,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "pedestrian",
+    null
+   ]
+  },
+  {
+   "type": "L6",
+   "group": "traffic light",
+   "count": 42,
+   "n_obj": 8066,
+   "excess": -18.438065590385868,
+   "rate": 0.005207041904289611,
+   "impact": 0,
+   "fixable": 2,
+   "safety": 1,
+   "pool_candidates": 2677,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "traffic light",
+    "khó"
+   ]
+  },
+  {
+   "type": "L3",
+   "group": "lớp yếu",
+   "count": 44,
+   "n_obj": 613,
+   "excess": -19.78297618185767,
+   "rate": 0.07177814029363784,
+   "impact": 0,
+   "fixable": 1,
+   "safety": 3,
+   "pool_candidates": 404,
+   "supply": 2,
+   "priority": 0,
+   "key": [
+    "lớp yếu",
+    null
+   ]
+  },
+  {
+   "type": "L4",
+   "group": "xe lớn",
+   "count": 138,
+   "n_obj": 1754,
+   "excess": -30.663613986824004,
+   "rate": 0.07867730900798175,
+   "impact": 0,
+   "fixable": 1,
+   "safety": 2,
+   "pool_candidates": 1900,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "xe lớn",
+    null
+   ]
+  },
+  {
+   "type": "L2",
+   "group": "lớp yếu",
+   "count": 31,
+   "n_obj": 613,
+   "excess": -36.000416274524,
+   "rate": 0.05057096247960848,
+   "impact": 0,
+   "fixable": 2,
+   "safety": 3,
+   "pool_candidates": 404,
+   "supply": 2,
+   "priority": 0,
+   "key": [
+    "lớp yếu",
+    null
+   ]
+  },
+  {
+   "type": "L3",
+   "group": "pedestrian",
+   "count": 372,
+   "n_obj": 4101,
+   "excess": -54.71123217259105,
+   "rate": 0.09070958302852963,
+   "impact": 0,
+   "fixable": 1,
+   "safety": 3,
+   "pool_candidates": 1874,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "pedestrian",
+    null
+   ]
+  },
+  {
+   "type": "L1",
+   "group": "traffic light",
+   "count": 45,
+   "n_obj": 8066,
+   "excess": -65.51114891768624,
+   "rate": 0.005578973468881726,
+   "impact": 0,
+   "fixable": 3,
+   "safety": 1,
+   "pool_candidates": 4357,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "traffic light",
+    null
+   ]
+  },
+  {
+   "type": "L1",
+   "group": "traffic sign",
+   "count": 76,
+   "n_obj": 10423,
+   "excess": -66.8040794903352,
+   "rate": 0.0072915667274297226,
+   "impact": 0,
+   "fixable": 3,
+   "safety": 1,
+   "pool_candidates": 6489,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "traffic sign",
+    null
+   ]
+  },
+  {
+   "type": "L5",
+   "group": "car",
+   "count": 1077,
+   "n_obj": 30295,
+   "excess": -79.92554115688131,
+   "rate": 0.035550420861528306,
+   "impact": 0,
+   "fixable": 2,
+   "safety": 2,
+   "pool_candidates": 7846,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "car",
+    null
+   ]
+  },
+  {
+   "type": "L8",
+   "group": "pedestrian",
+   "count": 703,
+   "n_obj": 4101,
+   "excess": -92.67653659596033,
+   "rate": 0.17142160448671057,
+   "impact": 0,
+   "fixable": 1,
+   "safety": 3,
+   "pool_candidates": 1874,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "pedestrian",
+    null
+   ]
+  },
+  {
+   "type": "L6",
+   "group": "car",
+   "count": 100,
+   "n_obj": 30295,
+   "excess": -126.99866068196627,
+   "rate": 0.003300874731803928,
+   "impact": 0,
+   "fixable": 2,
+   "safety": 2,
+   "pool_candidates": 4096,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "car",
+    "khó"
+   ]
+  },
+  {
+   "type": "L2",
+   "group": "xe lớn",
+   "count": 47,
+   "n_obj": 1754,
+   "excess": -144.71081589806704,
+   "rate": 0.026795895096921322,
+   "impact": 0,
+   "fixable": 2,
+   "safety": 2,
+   "pool_candidates": 1900,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "xe lớn",
+    null
+   ]
+  },
+  {
+   "type": "L7",
+   "group": "car",
+   "count": 16,
+   "n_obj": 30295,
+   "excess": -146.84686527184536,
+   "rate": 0.0005281399570886285,
+   "impact": 0,
+   "fixable": 3,
+   "safety": 2,
+   "pool_candidates": 7846,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "car",
+    null
+   ]
+  },
+  {
+   "type": "L3",
+   "group": "xe lớn",
+   "count": 32,
+   "n_obj": 1754,
+   "excess": -150.50463331644104,
+   "rate": 0.018244013683010263,
+   "impact": 0,
+   "fixable": 1,
+   "safety": 2,
+   "pool_candidates": 1900,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "xe lớn",
+    null
+   ]
+  },
+  {
+   "type": "L5",
+   "group": "traffic sign",
+   "count": 225,
+   "n_obj": 10423,
+   "excess": -173.04043292550494,
+   "rate": 0.021586875179890625,
+   "impact": 0,
+   "fixable": 2,
+   "safety": 1,
+   "pool_candidates": 6489,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "traffic sign",
+    null
+   ]
+  },
+  {
+   "type": "L4",
+   "group": "traffic light",
+   "count": 576,
+   "n_obj": 8066,
+   "excess": -199.62184174328536,
+   "rate": 0.0714108604016861,
+   "impact": 0,
+   "fixable": 1,
+   "safety": 1,
+   "pool_candidates": 4357,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "traffic light",
+    null
+   ]
+  },
+  {
+   "type": "L5",
+   "group": "traffic light",
+   "count": 36,
+   "n_obj": 8066,
+   "excess": -272.02975457901977,
+   "rate": 0.004463178775105381,
+   "impact": 0,
+   "fixable": 2,
+   "safety": 1,
+   "pool_candidates": 4357,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "traffic light",
+    null
+   ]
+  },
+  {
+   "type": "L1",
+   "group": "car",
+   "count": 113,
+   "n_obj": 30295,
+   "excess": -302.067599362919,
+   "rate": 0.0037299884469384386,
+   "impact": 0,
+   "fixable": 3,
+   "safety": 2,
+   "pool_candidates": 7846,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "car",
+    null
+   ]
+  },
+  {
+   "type": "L2",
+   "group": "traffic sign",
+   "count": 583,
+   "n_obj": 10423,
+   "excess": -556.2256750886845,
+   "rate": 0.055933992132783265,
+   "impact": 0,
+   "fixable": 2,
+   "safety": 1,
+   "pool_candidates": 6489,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "traffic sign",
+    null
+   ]
+  },
+  {
+   "type": "L8",
+   "group": "car",
+   "count": 5192,
+   "n_obj": 30295,
+   "excess": -685.8397162093679,
+   "rate": 0.17138141607525995,
+   "impact": 0,
+   "fixable": 1,
+   "safety": 2,
+   "pool_candidates": 7846,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "car",
+    null
+   ]
+  },
+  {
+   "type": "L4",
+   "group": "car",
+   "count": 2136,
+   "n_obj": 30295,
+   "excess": -777.1494787519005,
+   "rate": 0.0705066842713319,
+   "impact": 0,
+   "fixable": 1,
+   "safety": 2,
+   "pool_candidates": 7846,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "car",
+    null
+   ]
+  },
+  {
+   "type": "L3",
+   "group": "car",
+   "count": 1708,
+   "n_obj": 30295,
+   "excess": -1444.210870194744,
+   "rate": 0.05637894041921109,
+   "impact": 0,
+   "fixable": 1,
+   "safety": 2,
+   "pool_candidates": 7846,
+   "supply": 3,
+   "priority": 0,
+   "key": [
+    "car",
+    null
+   ]
+  }
+ ]
+}

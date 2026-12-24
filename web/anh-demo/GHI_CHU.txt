@@ -1,0 +1,39 @@
+ẢNH DEMO: LỖI NHÓM ĐÃ TÌM RA -> CHỐT SỬA -> TRAIN LẠI -> KẾT QUẢ (M0 so với M2)
+
+Cách chọn
+- Lỗi là 4 điểm yếu thật mà quy trình đã chốt ở các vòng của M2 (theo LY_DO_CHOT_VONG_1..3):
+    Vòng 1 và 2: L1 Nhận nhầm lớp × xe lớn (truck, bus) ; L2 Hộp lệch × ô tô (car)
+    Vòng 3:      L4 Sót vì nhỏ 16–32 px × người đi bộ ; L5 Sót vì bị che / cắt mép × xe lớn
+- Lỗi được phân loại bằng đúng code phân loại 8 lỗi của dự án (scripts/errors.py), so với nhãn thật.
+- Ảnh lấy từ tập val (model chưa từng train trên các ảnh này).
+- Mỗi ảnh đều thỏa: M0 mắc đúng lỗi đó, M2 hết lỗi đó và tìm đúng vật ấy, đồng thời tổng số lỗi của M2 trong ảnh ít hơn M0.
+- Đã kiểm tra lại bằng đúng model chạy trên web (ONNX, 960 px, ngưỡng 0,25).
+- "Tổng lỗi" = số vật bị sót + số khung báo nhầm trong ảnh.
+
+VÒNG 1–2 · L1 Nhận nhầm lớp × xe lớn
+  Vì sao chốt: lỗi lớn nhất của nhóm xe lớn, 397 lỗi trên test (22,6% số xe lớn), hay gặp nhất là xe tải bị gọi là ô tô.
+  01_V1-2_L1_nham-lop-xe-lon_ban-ngay.jpg : xe bán tải (nhãn truck) ở giữa ảnh. M0 gọi là "car", M2 gọi đúng "truck". Tổng lỗi 15 -> 13.
+  02_V1-2_L1_nham-lop-xe-lon_dem.jpg      : ban đêm, xe tải bên phải ảnh. M0 gọi là "car", M2 gọi đúng "truck". Tổng lỗi 9 -> 7.
+
+VÒNG 1–2 · L2 Hộp lệch × ô tô
+  Vì sao chốt: nhiều lỗi nhất toàn bảng, 3878 lỗi trên test (12,8% số ô tô): model thấy xe nhưng khung lệch (IoU < 0,5).
+  03_V1-2_L2_hop-lech-o-to_mua.jpg : trời mưa, ô tô nhỏ ở xa giữa ảnh. M0 khung lệch 2 xe, M2 khung khớp. Tổng lỗi 8 -> 4.
+  04_V1-2_L2_hop-lech-o-to_dem.jpg : ban đêm, ô tô ở giữa và bên phải. M0 khung lệch 2 xe, M2 khung khớp. Tổng lỗi 6 -> 4.
+
+VÒNG 3 · L4 Sót người đi bộ nhỏ (16–32 px)
+  Vì sao chốt: 800 lỗi trên test (19,5% số người đi bộ), ưu tiên cao nhất vòng 3.
+  05_V3_L4_nguoi-di-bo-nho_dem.jpg      : ban đêm, người đứng trong bóng tối bên phải. M0 bỏ sót, M2 tìm ra. Tổng lỗi 14 -> 10.
+  06_V3_L4_nguoi-di-bo-nho_ban-ngay.jpg : người nhỏ sát mép trái, cạnh chiếc ô tô trắng. M0 bỏ sót, M2 tìm ra. Tổng lỗi 14 -> 11.
+  07_V3_L4_nguoi-di-bo-nho_dem.jpg      : ban đêm, người nhỏ bên phải, bị xe che một phần. M0 bỏ sót, M2 tìm ra. Tổng lỗi 13 -> 11.
+
+VÒNG 3 · L5 Sót xe lớn vì bị che / cắt mép
+  Vì sao chốt: 270 lỗi trên test (15,4% số xe lớn); vòng 3 không chọn lại L1, L2 vì đã nhắm 2 vòng mà lỗi không giảm (luật tự loại).
+  08_V3_L5_xe-lon-bi-che_tuyet.jpg    : xe tải ở giữa bị chiếc taxi vàng che. M0 bỏ sót, M2 tìm ra. Tổng lỗi 18 -> 17.
+  09_V3_L5_xe-lon-bi-che_ban-ngay.jpg : xe lớn ở giữa, phía sau ô tô đen. M0 bỏ sót, M2 tìm ra. Tổng lỗi 17 -> 14.
+  10_V3_L5_xe-lon-bi-che_dem.jpg      : ban đêm, xe tải ở giữa bị ô tô phía trước che. M0 bỏ sót, M2 tìm ra. Tổng lỗi 13 -> 11.
+
+LƯU Ý CHO TRUNG THỰC KHI TRÌNH BÀY
+Đây là các ca minh họa được chọn ra. Tính trên toàn bộ 3.000 ảnh test, 4 điểm yếu này giảm ít hoặc chưa giảm:
+  L1 xe lớn 397 -> 393 ; L2 ô tô 3878 -> 3895 ; L4 người đi bộ 774 -> 811 ; L5 xe lớn 294 -> 277 (giảm rõ nhất).
+Phần M2 hơn M0 chủ yếu nằm ở điểm mAP50 tổng (50,0 -> 51,1). Nên nói "đây là ví dụ lỗi đã sửa được",
+không nói "đã sửa hết lỗi này".

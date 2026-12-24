@@ -1,0 +1,6 @@
+# Cài torch + torchvision bản CUDA phù hợp GPU trước (xem README), ví dụ cu128 cho RTX 50xx
+ultralytics>=8.4,<8.5
+numpy
+pyyaml
+opencv-python
+matplotlib

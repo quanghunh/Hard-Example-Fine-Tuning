@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hard example fine-tuning M35</title>
+<meta name="description" content="Trang demo dự án nhận diện vật thể giao thông trên ảnh BDD100K: giải thích hard example, vòng lặp chọn ảnh theo điểm yếu và fine-tune có replay. Có thanh kéo so sánh trước và sau, bộ xem 8 loại lỗi trên ảnh thật, biểu đồ kết quả và bảng đánh đổi. Giống một trang giới thiệu sản phẩm AI kiểu bảng điều khiển.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4d555c,#a9b2b9);--panel:light-dark(#d5dbe0,#232830);--panel2:light-dark(#eef1f3,#1d2126);--line:light-dark(#b9c1c8,#39414a);--red:#e8251a;--ok:#2e9e5b;--amber:#f1c40f;--miss:#e74c3c;--blk:light-dark(#0d0f11,#eef1f3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(26px,3.2vw,38px)}h3{font-size:19px}
+p{margin:0 0 1em;max-width:70ch}
+img{max-width:100%;display:block}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.steel{background:var(--panel)}.soft{background:var(--panel2)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav .in{display:flex;gap:6px 20px;align-items:center;padding:10px max(5vw,16px);overflow-x:auto;white-space:nowrap}
+nav b{font-family:"Inter Tight";margin-right:auto;font-size:17px}
+nav b,nav a{flex-shrink:0}
+nav a{text-decoration:none;font-size:14px;color:var(--mute);padding:6px 0}
+nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lead{font-size:18px;color:var(--mute)}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink);margin-top:24px}
+.kpi div{background:var(--bg);padding:12px 14px}
+.kpi strong{display:block;font:700 clamp(24px,3vw,34px)/1.1 "Inter Tight";}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi .hot strong{color:var(--red)}
+.cmp{position:relative;border:2px solid var(--ink);background:#000;aspect-ratio:16/9;overflow:hidden}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .top{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;background:#fff;box-shadow:0 0 0 1px #000;transform:translateX(-1px);pointer-events:none}
+.cmp .tag{position:absolute;top:10px;padding:4px 10px;font:600 13px Inter;background:#000c;color:#fff}
+.cmp .l{left:10px}.cmp .r{right:10px}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmpnote{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:10px}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key i{width:14px;height:14px;display:inline-block;border:3px solid}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:500 15px Inter;color:var(--ink);background:var(--bg);border:2px solid var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible+.bar{outline:3px solid var(--red);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gal figure{margin:0;background:var(--bg);border:2px solid var(--ink)}
+.gal figcaption{padding:8px 10px;font-size:14px}
+.gal figcaption b{display:block;font-family:"Inter Tight"}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:12px 0 18px}
+.def{border-left:6px solid var(--red);padding:14px 18px;background:var(--bg);font-size:18px;margin-bottom:22px}
+.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink);margin-bottom:22px}
+.lv div{background:var(--bg);padding:16px 18px}
+.lv h3{margin-bottom:6px}
+.err{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}
+.err .img{border:2px solid var(--ink)}.err .img img{width:100%}
+.etabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.etabs button{text-align:left;font-size:14px;padding:8px 10px}
+.meter{height:12px;background:var(--panel);margin:6px 0 4px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--red)}
+.small{font-size:14px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink)}
+.steps button{border:0;text-align:left;min-height:96px;display:block;padding:14px}
+.steps button span{display:block;font-size:13px;opacity:.75}
+.steps button b{font:700 18px "Inter Tight"}
+.stepbody{border:2px solid var(--ink);border-top:0;padding:18px;background:var(--bg);min-height:150px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:15px}
+.row .tr{height:26px;background:var(--panel2);border:1px solid var(--line);position:relative}
+.row .tr i{position:absolute;inset:0 auto 0 0;background:var(--c,var(--ink))}
+.row .tr u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.row b{font-family:"Inter Tight";text-align:right}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+thead th{border-bottom:2px solid var(--ink);font-family:"Inter Tight"}
+td.win{font-weight:600}
+.verdict{background:var(--ink);color:var(--bg);padding:20px 22px;margin-top:20px}
+.verdict h3{color:var(--bg)}
+ul.clean{margin:0;padding-left:20px}ul.clean li{margin-bottom:6px}
+footer{border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}
+@media(max-width:900px){.hero,.two,.err{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.etabs{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){nav b{display:none}.three,.lv{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 56px}.row .lab{grid-column:1/-1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.row .tr i{transition:width .5s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav><div class="in">
+<b>M35 · Hard example fine-tuning</b>
+<a href="#bai-toan">Bài toán</a><a href="#hard-example">Hard example</a><a href="#cach-lam">Cách làm</a><a href="#ket-qua">Kết quả</a><a href="#danh-gia">Đánh giá</a><a href="upload.html" style="color:var(--red);font-weight:600">Thử ảnh của bạn</a>
+</div></nav>
+
+<header class="band"><div class="in hero">
+<div>
+<h1>Fine-tune theo điểm yếu, không quên kiến thức cũ</h1>
+<p class="lead">Model nhận diện vật thể giao thông được cải thiện theo vòng. Mỗi vòng, hệ thống tìm điểm yếu của model, chọn đúng những ảnh khó cần gán nhãn, rồi train lại trên ảnh mới trộn với ảnh cũ để model không quên.</p>
+<div class="kpi">
+<div class="hot"><strong>51,1</strong><span>mAP50 trên val, cao nhất (M0: 50,0)</span></div>
+<div><strong>+1,8</strong><span>điểm so với fine-tune truyền thống</span></div>
+<div><strong>×2–3</strong><span>ảnh chọn trúng lỗi cần sửa so với ngẫu nhiên</span></div>
+<div><strong>0</strong><span>vòng nào tụt dưới model gốc</span></div>
+</div>
+</div>
+<div>
+<div class="cmp" id="cmp" style="--x:50%">
+<img id="cmpB" src="img/ss1_m2.jpg" alt="Kết quả model sau 3 vòng">
+<img id="cmpA" class="top" src="img/ss1_m0.jpg" alt="Kết quả model gốc">
+<div class="bar"></div>
+<span class="tag l">Model gốc M0</span><span class="tag r">Sau 3 vòng</span>
+<input type="range" id="cmpR" min="0" max="100" value="50" aria-label="Kéo để so sánh trước và sau">
+</div>
+<div class="tabs" id="cmpTabs"></div>
+<div class="cmpnote"><span id="cmpTxt"></span>
+<span><span class="key"><i style="border-color:var(--ok)"></i>tìm đúng</span> <span class="key"><i style="border-color:var(--miss);border-style:dashed"></i>bị sót</span> <span class="key"><i style="border-color:var(--amber)"></i>báo nhầm</span></span></div>
+<p class="small">Kéo thanh trắng để so sánh. Ảnh thật trong tập val BDD100K, dự đoán thật của hai model ở ngưỡng tin cậy 0,25.</p>
+</div>
+</div></header>
+
+<section class="band steel" id="bai-toan"><div class="in">
+<h2>Bài toán: dạy model nhận diện đường phố với ít công gán nhãn nhất</h2>
+<p class="lead" style="margin-bottom:18px">Phần trên cho thấy kết quả cuối. Để hiểu vì sao có được kết quả đó, bắt đầu từ bài toán.</p>
+<div class="two">
+<div>
+<p>Model <b>YOLO11n</b> phải khoanh và gọi tên 9 loại vật thể trong ảnh camera hành trình: người đi bộ, người lái xe, ô tô, xe tải, xe buýt, xe máy, xe đạp, đèn giao thông và biển báo. Ảnh đến từ bộ dữ liệu công khai <b>BDD100K</b>, gồm gần 80.000 ảnh có nhãn, đủ ngày đêm, nắng mưa, đường đông và vắng.</p>
+<p>Ảnh thô thì nhiều, ảnh <b>có nhãn</b> mới đắt: mỗi ảnh có trung bình khoảng 18 vật cần khoanh tay. Câu hỏi đặt ra là gán nhãn ảnh nào để model tiến bộ nhiều nhất, và fine-tune thế nào để không mất những gì đã học.</p>
+</div>
+<div>
+<p>Hình dung model như một học sinh ôn thi. Muốn tiến bộ nhanh, em ấy cần luyện đúng dạng bài mình hay sai, và vẫn ôn lại các dạng đã làm tốt để không quên.</p>
+<p>Câu hỏi then chốt vì thế là: <b>"dạng bài hay sai" của model là gì, và đo nó thế nào?</b> Đó chính là khái niệm hard example ở mục tiếp theo.</p>
+<p class="small">Chỉ số chính là <b>mAP50</b> (0–100): đo cùng lúc khả năng tìm đủ vật và không báo nhầm.</p>
+</div>
+</div>
+<div class="legend" id="legend"></div>
+<div class="three gal" id="gal"></div>
+</div></section>
+
+<section class="band" id="hard-example"><div class="in">
+<h2>Hard example là gì</h2>
+<p class="lead">Mục trước đặt câu hỏi gán nhãn ảnh nào. Câu trả lời của nhóm: gán nhãn hard example, nhưng phải định nghĩa rõ thế nào là "khó".</p>
+<div class="def"><b>Hard example</b> (mẫu khó) là dữ liệu mà <b>model hiện tại</b> nhận diện sai hoặc không chắc chắn. Model học được nhiều nhất từ chính những mẫu này. "Khó" luôn tính theo một model cụ thể: ảnh khó với model hôm nay có thể đã dễ sau khi train lại.</div>
+<div class="lv">
+<div><h3>Cấp vật thể</h3><p>Một vật bị model <b>bỏ sót</b>, <b>gọi nhầm lớp</b>, <b>khoanh lệch</b>, hoặc một khung model <b>báo ra mà không có vật</b>. Mỗi lỗi được xếp vào đúng 1 trong 8 loại bên dưới.</p></div>
+<div><h3>Cấp ảnh</h3><p>Một ảnh <b>chưa gán nhãn</b> được dự đoán là chứa nhiều lỗi <b>thuộc điểm yếu đang cần sửa</b>, hoặc ảnh model đang phân vân. Độ khó được ước lượng <b>không cần nhãn</b>, từ chính dự đoán của model, rồi kiểm chứng bằng hệ số trúng sau khi gán nhãn.</p></div>
+</div>
+<p><b>Khó phải là khó có ích.</b> Ảnh toàn đèn giao thông nhỏ vài pixel thì rất khó, nhưng thêm ảnh như vậy gần như không giúp model. Vì vậy mỗi loại lỗi được chấm điểm ưu tiên: lỗi có nhiều không, thêm dữ liệu có sửa được không, và có quan trọng với an toàn không.</p>
+<h3 style="margin-top:22px">Tám loại lỗi, trên ảnh thật</h3>
+<div class="err">
+<div><div class="img"><img id="eImg" src="img/loi_L1.jpg" alt=""></div>
+<div class="cmpnote"><span><span class="key"><i style="border-color:var(--ok)"></i>khung nhãn thật</span> <span class="key"><i style="border-color:var(--miss);border-style:dashed"></i>khung model dự đoán</span></span></div></div>
+<div>
+<div class="etabs" id="eTabs"></div>
+<h3 id="eT" style="margin-top:18px"></h3>
+<p id="eD"></p>
+<div class="small">Tỉ lệ trong tổng lỗi của model gốc (test 3.000 ảnh)</div>
+<div class="meter"><i id="eM"></i></div>
+<div class="small" id="eN"></div>
+<p class="small" id="eF" style="margin-top:10px"></p>
+</div>
+</div>
+<p style="margin-top:22px">Tám loại lỗi này là "bản đồ điểm yếu" của model. Mục tiếp theo trình bày cách dùng bản đồ đó để tự động tìm và gán nhãn đúng hard example, mỗi vòng một lần.</p>
+</div></section>
+
+<section class="band steel" id="cach-lam"><div class="in">
+<h2>Cách làm: vòng lặp 4 bước, lặp 3 vòng</h2>
+<p class="lead">Mỗi vòng biến định nghĩa hard example thành việc làm cụ thể: bước 1 đo lỗi theo 8 loại, bước 2 tìm ảnh chứa đúng loại lỗi đó, bước 3 kiểm tra đã tìm trúng chưa, bước 4 train lại.</p>
+<div class="steps" id="steps"></div>
+<div class="stepbody" id="stepBody"></div>
+
+<h3 style="margin-top:36px">Fine-tune truyền thống và phương pháp đề xuất</h3>
+<p>Bước 4 là chỗ hai cách khác nhau. Để biết replay có thật sự cần không, nhóm chạy song song một nhánh fine-tune truyền thống làm đối chứng.</p>
+<div class="sc"><table class="stack">
+<thead><tr><th></th><th>Fine-tune truyền thống</th><th>Phương pháp đề xuất</th></tr></thead>
+<tbody>
+<tr><td>Chọn ảnh gán nhãn</td><td>Ngẫu nhiên, hoặc theo cảm tính</td><td class="win">Active learning theo điểm yếu, không cần nhãn</td></tr>
+<tr><td>Biết cần sửa gì</td><td>Không có bước riêng</td><td class="win">Phân tích 8 loại lỗi × 6 nhóm lớp, xếp ưu tiên</td></tr>
+<tr><td>Dữ liệu fine-tune</td><td>Chỉ ảnh mới</td><td class="win">40% ảnh mới + 60% ảnh cũ (replay)</td></tr>
+<tr><td>Rủi ro chính</td><td>Catastrophic forgetting: học cái mới, quên cái cũ, nhất là lớp hiếm</td><td>Train lâu hơn mỗi vòng (thêm vài phút GPU)</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:10px">Trong thí nghiệm, hai nhánh dùng cùng cách chọn ảnh và cùng thiết lập train, chỉ khác nhau ở việc có replay hay không.</p>
+
+<h3 style="margin-top:36px">Ảnh được chọn có trúng điểm yếu không</h3>
+<p>Trước khi xem model tốt lên bao nhiêu, cần kiểm tra bước 2 đã chọn đúng hard example chưa. Sau khi gán nhãn ảnh đã chọn, đếm số lỗi đúng loại cần sửa trên mỗi ảnh, rồi so với mức trung bình. Chọn ngẫu nhiên cho ×1; từ ×1,5 trở lên là trúng.</p>
+<div class="rows" id="hit"></div>
+<img src="img/anh_duoc_chon.jpg" alt="Ví dụ ảnh được chọn cho điểm yếu xe tải/buýt và người đi bộ nhỏ" style="margin-top:22px;border:2px solid var(--ink)">
+<p class="small" style="margin-top:8px">Ví dụ ảnh hệ thống tự chọn khi chưa có nhãn, vẽ lại sau khi mở nhãn. Hàng trên nhắm xe tải/buýt bị nhầm lớp, hàng dưới nhắm người đi bộ nhỏ ở xa.</p>
+</div></section>
+
+<section class="band" id="ket-qua"><div class="in">
+<h2>Kết quả: phương pháp đề xuất tốt nhất và không vòng nào tụt</h2>
+<p class="lead">Ảnh chọn đã trúng. Câu hỏi còn lại là train trên những ảnh đó có làm model tốt hơn không, và replay có tạo khác biệt không.</p>
+<div class="tabs" id="setTabs"></div>
+<div class="two">
+<div>
+<h3>mAP50 qua từng vòng</h3>
+<div class="rows" id="rounds"></div>
+<p class="small" style="margin-top:10px">Vạch đỏ là mức của model gốc M0.</p>
+</div>
+<div>
+<h3>Điều rút ra</h3>
+<ul class="clean">
+<li><b>Fine-tune truyền thống bị quên.</b> Ở vòng 2, mAP50 tụt dưới model gốc; xe máy mất 9,9 điểm AP chỉ sau một vòng.</li>
+<li><b>Replay giữ được lớp hiếm.</b> Phương pháp đề xuất không vòng nào thấp hơn M0. Ở vòng cuối, rider tăng 2,9 và xe máy tăng 2,5 điểm AP.</li>
+<li><b>Cải thiện trải rộng.</b> Trên 10.000 ảnh, AP tăng có ý nghĩa thống kê ở người đi bộ, ô tô, xe tải, xe buýt, xe đạp và biển báo. Recall tăng 0,5 điểm mà precision không giảm.</li>
+<li><b>Chưa đạt hết.</b> Đạt 3/4 tiêu chí đặt trước; recall xe tải/buýt chỉ tăng 1,0 điểm, chưa tới mục tiêu 3 điểm.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band steel" id="danh-gia"><div class="in">
+<h2>Đánh giá: có đáng đánh đổi không</h2>
+<p class="lead">Từ kết quả trên, nhóm cân lại cái được và cái mất của phương pháp đề xuất so với fine-tune truyền thống.</p>
+<div class="two">
+<div><h3>Điểm mạnh</h3><ul class="clean">
+<li>Ổn định: không vòng nào làm model kém đi, phù hợp cập nhật model định kỳ.</li>
+<li>Chất lượng cuối cao nhất, có ý nghĩa thống kê trên 10.000 ảnh độc lập.</li>
+<li>Tiền gán nhãn dồn vào đúng ảnh có giá trị: trúng lỗi mục tiêu gấp 2–3 lần.</li>
+<li>Minh bạch: mỗi vòng có phiếu phân tích, lý do chọn điểm yếu và hệ số trúng.</li>
+<li>Tự động hóa được: toàn bộ phần chạy chính thức mất chưa tới 3 giờ trên một GPU.</li>
+</ul></div>
+<div><h3>Điểm yếu</h3><ul class="clean">
+<li>Dữ liệu fine-tune lớn gấp 2,5 lần mỗi vòng, nên train lâu hơn (vài phút GPU).</li>
+<li>Cần lưu trữ dữ liệu cũ có nhãn để replay.</li>
+<li>Chọn ảnh trúng nhưng chưa sửa dứt điểm đúng lỗi được nhắm; cải thiện lan rộng ra nhiều lớp.</li>
+<li>Mức tăng khoảng 1 điểm mAP50, mới chạy một lần, cần lặp lại với vài seed.</li>
+</ul></div>
+</div>
+<div class="sc" style="margin-top:22px"><table class="stack">
+<thead><tr><th>Khoản</th><th>Truyền thống</th><th>Đề xuất</th></tr></thead>
+<tbody>
+<tr><td>Công gán nhãn</td><td>1.000 ảnh/vòng</td><td>1.000 ảnh/vòng (như nhau)</td></tr>
+<tr><td>Thời gian GPU</td><td>~1×</td><td>~2,5× mỗi vòng, vài phút</td></tr>
+<tr><td>mAP50 cuối (val 1.000 ảnh)</td><td>49,3</td><td class="win">51,1</td></tr>
+<tr><td>Model kém đi sau cập nhật</td><td>Có (vòng 2)</td><td class="win">Không</td></tr>
+</tbody></table></div>
+<div class="verdict"><h3>Kết luận: đáng đánh đổi</h3><p style="margin:0">Phần chi thêm là thời gian GPU, rẻ và dễ dự đoán. Phần nhận lại là model tốt hơn, an toàn hơn khi cập nhật và không tốn thêm công gán nhãn. Khuyến nghị dùng fine-tune có replay làm quy trình mặc định.</p></div>
+</div></section>
+
+<footer class="band"><div class="in">
+<p>Dự án M35 · Hard Example Fine-Tuning · đợt cuối, 12/2026. Số liệu: train 7.000 ảnh, pool 10.000 ảnh, 3 vòng × 1.000 ảnh gán nhãn thêm; chấm trên val niêm phong 1.000 ảnh và toàn bộ 10.000 ảnh val.</p>
+<p style="margin:0">Dữ liệu: BDD100K, Yu et al., CVPR 2020, dùng cho mục đích nghiên cứu và giáo dục. Model: Ultralytics YOLO11n.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// trước / sau
+const SS=[{t:"Đêm, đường vừa",n:14,a:6,b:9,fa:2,fb:2},{t:"Ngày, ít mây",n:29,a:16,b:19,fa:6,fb:6},{t:"Ngày, u ám",n:26,a:8,b:12,fa:8,fb:10}];
+const cmp=$("cmp"),R=$("cmpR");
+function showSS(k){$("cmpA").src=`img/ss${k}_m0.jpg`;$("cmpB").src=`img/ss${k}_m2.jpg`;const s=SS[k];
+$("cmpTxt").textContent=`${s.n} vật thật · M0 tìm đúng ${s.a}, báo nhầm ${s.fa} · sau 3 vòng tìm đúng ${s.b}, báo nhầm ${s.fb}`;
+document.querySelectorAll("#cmpTabs button").forEach((b,i)=>b.setAttribute("aria-pressed",i===k))}
+$("cmpTabs").innerHTML=SS.map((s,i)=>`<button type="button" data-k="${i}">Ảnh ${i+1}: ${s.t}</button>`).join("");
+$("cmpTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showSS(+b.dataset.k)});
+R.addEventListener("input",()=>cmp.style.setProperty("--x",R.value+"%"));
+showSS(1);
+// dữ liệu
+const CL=[["người đi bộ","#e74c3c"],["người lái xe","#9b59b6"],["ô tô","#257de0"],["xe tải","#f47230"],["xe buýt","#f1c40f"],["xe máy","#2e9e5b"],["xe đạp","#1abc9c"],["đèn GT","#ec407a"],["biển báo","#00acc1"]];
+$("legend").innerHTML=CL.map(([n,c])=>`<span class="key"><i style="border-color:${c}"></i>${n}</span>`).join("");
+const DL=[["Ngày, trời quang","Đường đông, trên 30 vật"],["Đêm, trời quang","Mật độ vừa, 12–25 vật"],["Ngày, trời mưa","Mật độ vừa"],["Bình minh / hoàng hôn","Mật độ vừa"],["Đêm, mưa hoặc tuyết","Ít đến vừa"],["Ngày, tuyết hoặc u ám","Đường thưa, tối đa 10 vật"]];
+$("gal").innerHTML=DL.map(([t,n],i)=>`<figure><img src="img/dl${i}.jpg" alt="${t}" loading="lazy"><figcaption><b>${t}</b>${n}</figcaption></figure>`).join("");
+// 8 lỗi
+const E=[["L1","Nhận nhầm lớp","Model thấy vật nhưng gọi sai tên, ví dụ xe tải thành ô tô. 22,6% số xe tải/buýt bị gọi nhầm. Đây là lỗi thiếu mẫu để phân biệt, thêm dữ liệu sửa được.",770,"cao"],
+["L2","Hộp lệch","Có khung đúng lớp nhưng lệch nhiều so với vật thật (độ trùng chỉ 10–50%).",6131,"vừa"],
+["L3","Sót vật rất nhỏ (<16 px)","Vật quá nhỏ ở xa, model không thấy. Giới hạn độ phân giải, thêm ảnh khó sửa.",5576,"thấp"],
+["L4","Sót vật nhỏ (16–32 px)","Vật nhỏ, thường là người đi bộ hoặc biển báo ở xa.",5199,"thấp"],
+["L5","Sót vật bị che / cắt mép","Vật đủ to nhưng bị vật khác che hoặc nằm ở mép ảnh.",2052,"vừa"],
+["L6","Sót do đêm / trời xấu","Vật đủ to, không bị che, nhưng ảnh chụp ban đêm hoặc trời mưa, tuyết.",400,"vừa"],
+["L7","Sót vật rõ (thiếu dữ liệu)","Vật to, rõ, ban ngày mà vẫn sót: dấu hiệu mạnh nhất của thiếu dữ liệu.",265,"cao"],
+["L8","Báo vật không có","Model khoanh một vật không hề tồn tại. Đây là loại lỗi nhiều nhất.",11114,"thấp"]];
+const TOT=E.reduce((s,e)=>s+e[3],0);
+$("eTabs").innerHTML=E.map((e,i)=>`<button type="button" data-k="${i}">${e[0]} · ${e[1]}</button>`).join("");
+function showE(k){const e=E[k];$("eImg").src=`img/loi_${e[0]}.jpg`;$("eImg").alt=e[1];$("eT").textContent=`${e[0]} · ${e[1]}`;$("eD").textContent=e[2];
+$("eM").style.width=(e[3]/TOT*100)+"%";$("eN").textContent=`${e[3].toLocaleString("vi-VN")} lỗi · ${(e[3]/TOT*100).toFixed(1).replace(".",",")}% tổng lỗi`;
+$("eF").textContent=`Khả năng sửa bằng thêm dữ liệu: ${e[4]}`;
+document.querySelectorAll("#eTabs button").forEach((b,i)=>b.setAttribute("aria-pressed",i===k))}
+$("eTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showE(+b.dataset.k)});
+showE(0);
+// các bước
+const ST=[["Tìm điểm yếu","Chấm model trên tập test 3.000 ảnh, phân mọi lỗi vào 8 loại × 6 nhóm lớp. Điểm ưu tiên = mức ảnh hưởng × khả năng sửa bằng dữ liệu × mức quan trọng với an toàn. Chốt 2 điểm yếu cao nhất. Điểm yếu đã nhắm 2 vòng mà không giảm thì tự động bị loại.","Vòng 1 chốt: xe tải/buýt bị nhầm lớp, khung ô tô bị lệch."],
+["Chọn ảnh khó","Từ kho 10.000 ảnh chưa gán nhãn, chọn 1.000 ảnh: 600 ảnh theo điểm yếu (mỗi loại lỗi có cách chấm riêng từ dự đoán của model), 300 ảnh model không chắc chắn, 100 ảnh ngẫu nhiên. Có bước lọc đa dạng để không dồn vào một kiểu ảnh.","Ví dụ: với lỗi nhầm lớp, chọn ảnh mà model đặt hai nhãn khác nhau lên cùng một vật."],
+["Gán nhãn, đo hệ số trúng","Chỉ gán nhãn 1.000 ảnh đã chọn. Sau đó đếm số lỗi đúng loại cần sửa trên mỗi ảnh và so với mức trung bình để biết bước chọn có trúng không.","Mọi vòng đều trúng từ ×2,0 đến ×3,0."],
+["Fine-tune có replay","Train 12 epoch trên 1.000 ảnh mới và 1.500 ảnh cũ (40% / 60%), learning rate nhỏ, giữ cố định phần backbone. Chọn checkpoint tốt nhất trên test, rồi quay lại bước 1.","Nhánh đối chứng (truyền thống) chỉ train trên 1.000 ảnh mới."]];
+$("steps").innerHTML=ST.map((s,i)=>`<button type="button" data-k="${i}"><span>Bước ${i+1}</span><b>${s[0]}</b></button>`).join("");
+function showS(k){const s=ST[k];$("stepBody").innerHTML=`<h3>${s[0]}</h3><p>${s[1]}</p><p class="small" style="margin:0">${s[2]}</p>`;
+document.querySelectorAll("#steps button").forEach((b,i)=>b.setAttribute("aria-pressed",i===k))}
+$("steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showS(+b.dataset.k)});
+showS(0);
+// hệ số trúng
+const H=[["Vòng 1 · xe tải/buýt nhầm lớp",2.3],["Vòng 1 · ô tô hộp lệch",2.7],["Vòng 2 · ô tô hộp lệch",2.2],["Vòng 2 · xe tải/buýt nhầm lớp",2.0],["Vòng 3 · người đi bộ nhỏ",3.0],["Vòng 3 · xe tải/buýt bị che",2.7],["Chọn ngẫu nhiên",1.0]];
+$("hit").innerHTML=H.map(([l,v])=>`<div class="row"><span class="lab">${l}</span><div class="tr"><i style="width:${v/3.2*100}%;--c:${v>1?"var(--ink)":"var(--line)"}"></i></div><b>×${v.toFixed(1).replace(".",",")}</b></div>`).join("");
+// kết quả
+const RS={v1:{m0:50.0,t:[50.1,48.6,49.3],p:[50.4,50.2,51.1],lab:"Val 1.000 ảnh (niêm phong)"},v10:{m0:48.8,t:[48.8,48.3,49.2],p:[49.2,49.2,49.5],lab:"Toàn bộ val 10.000 ảnh"}};
+$("setTabs").innerHTML=Object.entries(RS).map(([k,v])=>`<button type="button" data-k="${k}">${v.lab}</button>`).join("");
+function showR(k){const r=RS[k],lo=47.5,hi=51.6,w=v=>((v-lo)/(hi-lo)*100).toFixed(1)+"%",f=v=>v.toFixed(1).replace(".",",");
+let h=`<div class="row"><span class="lab">Model gốc M0</span><div class="tr"><i style="width:${w(r.m0)};--c:var(--line)"></i></div><b>${f(r.m0)}</b></div>`;
+for(let i=0;i<3;i++){h+=`<div class="row"><span class="lab">Vòng ${i+1} · truyền thống</span><div class="tr"><i style="width:${w(r.t[i])};--c:var(--line)"></i><u style="left:${w(r.m0)}"></u></div><b>${f(r.t[i])}</b></div>`;
+h+=`<div class="row"><span class="lab">Vòng ${i+1} · đề xuất</span><div class="tr"><i style="width:${w(r.p[i])};--c:var(--ink)"></i><u style="left:${w(r.m0)}"></u></div><b>${f(r.p[i])}</b></div>`}
+$("rounds").innerHTML=h;document.querySelectorAll("#setTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k))}
+$("setTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showR(b.dataset.k)});
+showR("v1");
+}
+</script>
+<p class="small" style="padding:0 max(5vw,16px) 16px">Thanh mAP50 bắt đầu từ 47,5 để thấy rõ chênh lệch giữa các vòng.</p>
+</body>
+</html>

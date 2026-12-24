@@ -1,0 +1,22 @@
+# Chạy từ thư mục này:  docker compose up -d --build   rồi mở http://localhost:8888/?token=m35
+# Thư mục repo (1 cấp trên) được gắn vào /workspace trong container.
+services:
+  m35:
+    build: .
+    image: m35
+    container_name: m35
+    ports:
+      - "8888:8888"
+    volumes:
+      - ..:/workspace
+    shm_size: "8gb"
+    environment:
+      - M35_ROOT=/workspace
+      - M35_SCALE=1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

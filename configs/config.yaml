@@ -1,57 +1,72 @@
-# M35 · Cấu hình (Bước 0). Chốt trước khi train; mọi thay đổi ghi lại kèm lý do.
-project: M35_hard_example_finetuning
+# M35 · Cấu hình pipeline. Mọi thay đổi ghi lại kèm lý do.
+project: m35
 seed: 42
-seed_random_extra: 43          # dự kiến chạy thêm 1 seed cho Random; đã quyết định không chạy (báo cáo, mục 12.4)
 
-data:
-  root: data/bdd100k              # tương đối so với thư mục gốc repo
-  labels: [labels/bdd100k_labels_images_train.json, labels/bdd100k_labels_images_val.json]
-  images: images_hf/images/100k  # train/<thư mục con>/*.jpg, val/<thư mục con>/*.jpg
-  classes: [pedestrian, rider, car, truck, bus, train, motorcycle, bicycle, traffic light, traffic sign]
+# SCALE = 1 (chạy thử trên PC) hoặc 10 (chạy chính thức). Cỡ tập = base_sizes × SCALE.
+split:
+  base_sizes: {train: 700, test: 300, val: 100, pool: 1000}   # tỉ lệ 7 : 3 : 1 và pool 10
+  source: {train: train, test: train, val: val, pool: train}
+  max_scale: 10              # chia bản chính thức trước, bản chạy thử bốc theo tầng từ bên trong bản đó
+  strata: [timeofday, weather_group, density]   # 27 tầng như đợt trước
 
-split:                          # Bước 2 (đã chạy 09/12/2026, xem results/SPLIT.md)
-  strata: [timeofday, weather_group, density]   # 3 × 3 × 3 = 27 ô
-  timeofday: {Ngày: [daytime, undefined], Đêm: [night], Bình minh/hoàng hôn: [dawn/dusk]}
-  weather_group: {tốt: [clear, partly cloudy, overcast], xấu: [rainy, snowy, foggy], không rõ: [undefined]}
-  density: {thưa: "<=10", vừa: "11-25", đông: ">25"}   # số vật / ảnh
-  sizes: {base: 3000, dev: 1000, pool: 20000, test: 5000, holdout: 5000}
-  source: {base: train, dev: train, pool: train, test: val, holdout: val}
+roles:                       # nhóm chốt phương án A (12/12/2026)
+  checkpoint_and_errors: test   # chọn checkpoint + phân loại lỗi + chọn điểm yếu
+  final_eval: val               # niêm phong, chỉ chấm cuối
+  extra_eval: val_full          # bảng phụ: toàn bộ 10.000 ảnh val (chỉ chạy ở SCALE 10)
 
 model:
-  weights: yolo11n.pt           # pretrained COCO
+  weights: yolo11n.pt
   imgsz: 960
-  batch: 16                     # 09/12: chạy được với workers=4 (VRAM 5,7 GB). Lần lỗi đầu do 8 workers làm Windows hết bộ nhớ ảo, không phải VRAM
+  batch: 16
+  workers: 4
   optimizer: AdamW
   amp: true
 
 m0:
-  epochs_max: 60
-  patience: 60                  # 09/12: patience 10 dừng ở epoch 41, trước giai đoạn tắt mosaic → train đủ 60, best.pt chọn theo dev
+  epochs: 60
+  patience: 60               # train đủ 60 epoch (bài học đợt trước), checkpoint tốt nhất theo test
   lr0: 0.001
   warmup_epochs: 3
   cos_lr: true
 
-active_learning:
+loop:
   rounds: 3
-  budget_per_round: 500
-  branches: [random, targeted, oracle]
-  targeted_split: {weakness: 300, uncertainty: 150, random: 50}
+  new_per_round_frac: 0.10   # B = 10% pool mỗi vòng (chạy thử 100, chính thức 1.000)
+  split_new: {weakness: 0.6, uncertainty: 0.3, random: 0.1}   # = 300/150/50 của đợt trước
   n_weaknesses: 2
-  candidate_factor: 4           # lấy top 4× rồi lọc đa dạng (k-center)
+  old_ratio_m2: 1.5          # M2: ảnh cũ = 1,5 × B  →  60% cũ + 40% mới
+  candidate_factor: 4
   max_share_per_stratum: 0.4
   predict_conf: 0.05
   topk_box_mean: 10
-  round_train: {init: previous_best, data: all_labeled, epochs: 12, lr0: 0.0003, lrf: 0.1,
-                warmup_epochs: 1, cos_lr: true, close_mosaic: 3}
+  # v1 (chạy thử lần đầu): lr0 0.0003, warmup 1, không freeze → báo nhầm tăng vọt vòng 1–2, M1 tốt nhất ở epoch 1–2
+  # v2 (13/12): lr nhỏ hơn + giữ cố định 10 lớp đầu (backbone), áp dụng cho CẢ M1 và M2
+  train: {epochs: 12, lr0: 0.0001, lrf: 0.1, warmup_epochs: 2, cos_lr: true, close_mosaic: 3, freeze: 10}
+  branches: [m2, m1]         # m2 = 60% cũ + 40% mới; m1 = chỉ ảnh mới
+  # v2: M2 = người chốt điểm yếu mỗi vòng sau phiếu phân tích (như đợt trước), điểm ảnh theo loại lỗi, xếp ưu tiên mới
+  #     M1 = giữ nguyên v1: quy tắc tự chọn điểm yếu, điểm ảnh = tổng độ tin cậy nhóm lớp
+  l1_pair_iou: 0.6           # L1: hai hộp khác lớp chồng nhau ≥ 0,6 → model phân vân giữa hai lớp
+  l5_overlap_iou: 0.3        # L5: hộp chồng lên hộp khác ≥ 0,3 → vật có thể bị che
+  min_errors: {1: 10, 10: 30}   # điểm yếu phải có ít nhất ngần này lỗi trên test mới được xét (M2)
+  min_supply_factor: 2       # pool phải có ít nhất 2× số ảnh cần (M2)
+
+errors:
+  conf: 0.25
+  match_iou: 0.5
+  loc_iou_min: 0.1           # hộp lệch: IoU đúng lớp trong [0,1; 0,5)
+  tiny: 16                   # px, căn bậc hai diện tích hộp (giống lát cắt đợt trước)
+  small: 32
+  groups:                    # nhóm lớp dùng làm "điểm yếu"
+    pedestrian: [pedestrian]
+    lớp yếu: [rider, motorcycle, bicycle]
+    car: [car]
+    xe lớn: [truck, bus]
+    traffic light: [traffic light]
+    traffic sign: [traffic sign]
+  safety: {pedestrian: 3, lớp yếu: 3, car: 2, xe lớn: 2, traffic light: 1, traffic sign: 1}
+  fixable: {L1: 3, L7: 3, L2: 2, L5: 2, L6: 2, L3: 1, L4: 1, L8: 1}
 
 eval:
   match_iou: 0.5
-  conf_for_counts: 0.25
+  conf: 0.25
   bootstrap: 1000
-  slices_file: results/slices_test/   # danh sách ảnh từng lát cắt test
-
-success:                         # chốt trước Bước 5
-  weak_slice_recall_gain_vs_random: 3.0     # điểm, khoảng tin cậy 95% không chứa 0
-  max_overall_map50_drop_vs_random: 0.5     # điểm
-  max_any_slice_drop_vs_random: 1.0         # điểm
-  final_targeted_beats_m0_overall: true

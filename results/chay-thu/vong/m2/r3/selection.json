@@ -1,0 +1,105 @@
+{
+ "weaknesses": [
+  {
+   "type": "L3",
+   "group": "traffic sign",
+   "cond": null
+  },
+  {
+   "type": "L4",
+   "group": "pedestrian",
+   "cond": null
+  }
+ ],
+ "how": "người chốt",
+ "composition": {
+  "điểm yếu L3×traffic sign": 30,
+  "điểm yếu L4×pedestrian": 30,
+  "bất định": 30,
+  "ngẫu nhiên": 10
+ },
+ "stats": {
+  "vật": 2000,
+  "bus": 12,
+  "car": 932,
+  "traffic light": 330,
+  "traffic sign": 470,
+  "ảnh đêm": 42,
+  "ảnh trời xấu": 29,
+  "ảnh đông": 27,
+  "rider": 10,
+  "motorcycle": 6,
+  "pedestrian": 193,
+  "truck": 36,
+  "bicycle": 11,
+  "lớp yếu": 27,
+  "truck+bus": 48
+ },
+ "hit": [
+  {
+   "phần": "điểm yếu L3×traffic sign",
+   "ảnh": 30,
+   "lỗi/ảnh": 14.633333333333333,
+   "lỗi/ảnh test": 11.993333333333334,
+   "L3×traffic sign": {
+    "chọn": 1.2333333333333334,
+    "test": 0.8866666666666667,
+    "hệ số": 1.3909774436090225
+   },
+   "L4×pedestrian": {
+    "chọn": 0.1,
+    "test": 0.22666666666666666,
+    "hệ số": 0.44117647058823534
+   }
+  },
+  {
+   "phần": "điểm yếu L4×pedestrian",
+   "ảnh": 30,
+   "lỗi/ảnh": 13.366666666666667,
+   "lỗi/ảnh test": 11.993333333333334,
+   "L3×traffic sign": {
+    "chọn": 0.7666666666666667,
+    "test": 0.8866666666666667,
+    "hệ số": 0.8646616541353384
+   },
+   "L4×pedestrian": {
+    "chọn": 0.7666666666666667,
+    "test": 0.22666666666666666,
+    "hệ số": 3.382352941176471
+   }
+  },
+  {
+   "phần": "bất định",
+   "ảnh": 30,
+   "lỗi/ảnh": 15.7,
+   "lỗi/ảnh test": 11.993333333333334,
+   "L3×traffic sign": {
+    "chọn": 1.4,
+    "test": 0.8866666666666667,
+    "hệ số": 1.5789473684210524
+   },
+   "L4×pedestrian": {
+    "chọn": 0.4,
+    "test": 0.22666666666666666,
+    "hệ số": 1.7647058823529413
+   }
+  },
+  {
+   "phần": "ngẫu nhiên",
+   "ảnh": 10,
+   "lỗi/ảnh": 8.8,
+   "lỗi/ảnh test": 11.993333333333334,
+   "L3×traffic sign": {
+    "chọn": 0.1,
+    "test": 0.8866666666666667,
+    "hệ số": 0.11278195488721804
+   },
+   "L4×pedestrian": {
+    "chọn": 0.1,
+    "test": 0.22666666666666666,
+    "hệ số": 0.44117647058823534
+   }
+  }
+ ],
+ "seconds": 11.049971103668213
+}

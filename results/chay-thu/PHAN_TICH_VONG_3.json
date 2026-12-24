@@ -1,0 +1,25 @@
+{
+ "candidates": [
+  {
+   "type": "L2",
+   "group": "car",
+   "priority": 53.23934121897069,
+   "count": 465,
+   "excess": 89.90751757706869
+  },
+  {
+   "type": "L1",
+   "group": "xe lớn",
+   "priority": 46.27661576079515,
+   "count": 55,
+   "excess": 52.09951325040562
+  },
+  {
+   "type": "L3",
+   "group": "traffic sign",
+   "priority": 19.047174245078907,
+   "count": 266,
+   "excess": 128.66306111411575
+  }
+ ]
+}

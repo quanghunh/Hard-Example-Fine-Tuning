@@ -1,0 +1,3282 @@
+{
+"val": {
+"Bình minh/hoàng hôn": {
+"m0": {
+"mAP50": 51.6,
+"recall": 50.8,
+"precision": 64.9
+},
+"m1_r1": {
+"mAP50": 51.3,
+"recall": 53.2,
+"precision": 53.2
+},
+"m2_r1": {
+"mAP50": 53.0,
+"recall": 52.4,
+"precision": 65.7
+},
+"m1_r2": {
+"mAP50": 51.1,
+"recall": 50.0,
+"precision": 57.9
+},
+"m2_r2": {
+"mAP50": 52.2,
+"recall": 49.2,
+"precision": 62.2
+},
+"m1_r3": {
+"mAP50": 50.3,
+"recall": 46.8,
+"precision": 59.2
+},
+"m2_r3": {
+"mAP50": 51.8,
+"recall": 50.0,
+"precision": 64.6
+},
+"v1_m1_r3": {
+"mAP50": 51.5,
+"recall": 47.6,
+"precision": 59.6
+},
+"v1_m2_r3": {
+"mAP50": 53.3,
+"recall": 47.6,
+"precision": 72.8
+}
+},
+"Cao tốc": {
+"m0": {
+"mAP50": 44.2,
+"recall": 56.7,
+"precision": 64.6
+},
+"m1_r1": {
+"mAP50": 46.5,
+"recall": 59.3,
+"precision": 57.6
+},
+"m2_r1": {
+"mAP50": 48.0,
+"recall": 57.7,
+"precision": 66.0
+},
+"m1_r2": {
+"mAP50": 46.6,
+"recall": 56.3,
+"precision": 64.5
+},
+"m2_r2": {
+"mAP50": 48.2,
+"recall": 57.7,
+"precision": 67.7
+},
+"m1_r3": {
+"mAP50": 48.3,
+"recall": 55.0,
+"precision": 63.2
+},
+"m2_r3": {
+"mAP50": 49.9,
+"recall": 55.9,
+"precision": 64.6
+},
+"v1_m1_r3": {
+"mAP50": 45.4,
+"recall": 53.6,
+"precision": 58.3
+},
+"v1_m2_r3": {
+"mAP50": 49.4,
+"recall": 55.2,
+"precision": 69.0
+}
+},
+"Có bus": {
+"m0": {
+"mAP50": 52.3,
+"recall": 56.0,
+"precision": 68.0
+},
+"m1_r1": {
+"mAP50": 55.3,
+"recall": 62.2,
+"precision": 61.3
+},
+"m2_r1": {
+"mAP50": 55.9,
+"recall": 59.6,
+"precision": 68.0
+},
+"m1_r2": {
+"mAP50": 56.1,
+"recall": 57.0,
+"precision": 68.0
+},
+"m2_r2": {
+"mAP50": 56.3,
+"recall": 57.8,
+"precision": 70.3
+},
+"m1_r3": {
+"mAP50": 50.4,
+"recall": 56.0,
+"precision": 68.5
+},
+"m2_r3": {
+"mAP50": 57.7,
+"recall": 57.0,
+"precision": 68.2
+},
+"v1_m1_r3": {
+"mAP50": 53.3,
+"recall": 55.7,
+"precision": 60.5
+},
+"v1_m2_r3": {
+"mAP50": 53.9,
+"recall": 56.5,
+"precision": 65.0
+}
+},
+"Có lớp yếu (rider/xe máy/xe đạp)": {
+"m0": {
+"mAP50": 62.6,
+"recall": 55.1,
+"precision": 73.1
+},
+"m1_r1": {
+"mAP50": 60.2,
+"recall": 61.6,
+"precision": 54.8
+},
+"m2_r1": {
+"mAP50": 60.0,
+"recall": 58.0,
+"precision": 69.0
+},
+"m1_r2": {
+"mAP50": 62.1,
+"recall": 55.8,
+"precision": 67.5
+},
+"m2_r2": {
+"mAP50": 63.2,
+"recall": 56.5,
+"precision": 68.4
+},
+"m1_r3": {
+"mAP50": 60.9,
+"recall": 53.6,
+"precision": 64.3
+},
+"m2_r3": {
+"mAP50": 61.7,
+"recall": 55.8,
+"precision": 70.6
+},
+"v1_m1_r3": {
+"mAP50": 56.4,
+"recall": 55.1,
+"precision": 56.3
+},
+"v1_m2_r3": {
+"mAP50": 57.3,
+"recall": 55.1,
+"precision": 68.5
+}
+},
+"Có xe máy": {
+"m0": {
+"mAP50": 62.3,
+"recall": 56.0,
+"precision": 78.3
+},
+"m1_r1": {
+"mAP50": 59.9,
+"recall": 58.3,
+"precision": 55.1
+},
+"m2_r1": {
+"mAP50": 59.3,
+"recall": 53.6,
+"precision": 70.3
+},
+"m1_r2": {
+"mAP50": 59.6,
+"recall": 56.0,
+"precision": 68.1
+},
+"m2_r2": {
+"mAP50": 63.7,
+"recall": 54.8,
+"precision": 70.8
+},
+"m1_r3": {
+"mAP50": 59.4,
+"recall": 53.6,
+"precision": 62.5
+},
+"m2_r3": {
+"mAP50": 59.7,
+"recall": 54.8,
+"precision": 68.7
+},
+"v1_m1_r3": {
+"mAP50": 52.1,
+"recall": 53.6,
+"precision": 57.0
+},
+"v1_m2_r3": {
+"mAP50": 57.7,
+"recall": 56.0,
+"precision": 68.1
+}
+},
+"Lớp: bicycle": {
+"m0": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+}
+},
+"Lớp: bus": {
+"m0": {
+"mAP50": 36.5,
+"recall": 52.4,
+"precision": 45.8
+},
+"m1_r1": {
+"mAP50": 43.4,
+"recall": 47.6,
+"precision": 50.0
+},
+"m2_r1": {
+"mAP50": 44.2,
+"recall": 52.4,
+"precision": 57.9
+},
+"m1_r2": {
+"mAP50": 46.1,
+"recall": 38.1,
+"precision": 80.0
+},
+"m2_r2": {
+"mAP50": 42.6,
+"recall": 42.9,
+"precision": 56.2
+},
+"m1_r3": {
+"mAP50": 35.7,
+"recall": 28.6,
+"precision": 66.7
+},
+"m2_r3": {
+"mAP50": 46.7,
+"recall": 47.6,
+"precision": 55.6
+},
+"v1_m1_r3": {
+"mAP50": 31.9,
+"recall": 38.1,
+"precision": 38.1
+},
+"v1_m2_r3": {
+"mAP50": 36.7,
+"recall": 38.1,
+"precision": 61.5
+}
+},
+"Lớp: car": {
+"m0": {
+"mAP50": 69.8,
+"recall": 63.6,
+"precision": 69.3
+},
+"m1_r1": {
+"mAP50": 69.7,
+"recall": 67.8,
+"precision": 64.0
+},
+"m2_r1": {
+"mAP50": 70.5,
+"recall": 65.0,
+"precision": 71.2
+},
+"m1_r2": {
+"mAP50": 69.4,
+"recall": 64.0,
+"precision": 69.4
+},
+"m2_r2": {
+"mAP50": 70.0,
+"recall": 64.2,
+"precision": 72.4
+},
+"m1_r3": {
+"mAP50": 69.5,
+"recall": 63.3,
+"precision": 71.8
+},
+"m2_r3": {
+"mAP50": 70.0,
+"recall": 64.4,
+"precision": 69.7
+},
+"v1_m1_r3": {
+"mAP50": 66.8,
+"recall": 62.4,
+"precision": 65.1
+},
+"v1_m2_r3": {
+"mAP50": 70.0,
+"recall": 63.9,
+"precision": 73.3
+}
+},
+"Lớp: motorcycle": {
+"m0": {
+"mAP50": null,
+"recall": 14.3,
+"precision": 50.0
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 14.3,
+"precision": 100.0
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 14.3,
+"precision": 33.3
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 28.6,
+"precision": 33.3
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+}
+},
+"Lớp: pedestrian": {
+"m0": {
+"mAP50": 44.7,
+"recall": 41.6,
+"precision": 67.5
+},
+"m1_r1": {
+"mAP50": 42.5,
+"recall": 44.8,
+"precision": 50.5
+},
+"m2_r1": {
+"mAP50": 46.0,
+"recall": 40.8,
+"precision": 69.9
+},
+"m1_r2": {
+"mAP50": 44.7,
+"recall": 43.2,
+"precision": 65.9
+},
+"m2_r2": {
+"mAP50": 47.4,
+"recall": 43.2,
+"precision": 73.0
+},
+"m1_r3": {
+"mAP50": 44.5,
+"recall": 27.2,
+"precision": 77.3
+},
+"m2_r3": {
+"mAP50": 47.7,
+"recall": 41.6,
+"precision": 75.4
+},
+"v1_m1_r3": {
+"mAP50": 47.0,
+"recall": 42.4,
+"precision": 63.1
+},
+"v1_m2_r3": {
+"mAP50": 48.5,
+"recall": 41.6,
+"precision": 65.8
+}
+},
+"Lớp: rider": {
+"m0": {
+"mAP50": null,
+"recall": 50.0,
+"precision": 100.0
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 25.0,
+"precision": 33.3
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 50.0,
+"precision": 50.0
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 25.0,
+"precision": 100.0
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 25.0,
+"precision": 33.3
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 25.0,
+"precision": 100.0
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+}
+},
+"Lớp: traffic light": {
+"m0": {
+"mAP50": 45.0,
+"recall": 47.5,
+"precision": 54.4
+},
+"m1_r1": {
+"mAP50": 44.2,
+"recall": 54.7,
+"precision": 44.5
+},
+"m2_r1": {
+"mAP50": 43.6,
+"recall": 49.2,
+"precision": 52.5
+},
+"m1_r2": {
+"mAP50": 45.7,
+"recall": 50.4,
+"precision": 50.0
+},
+"m2_r2": {
+"mAP50": 44.9,
+"recall": 48.7,
+"precision": 53.2
+},
+"m1_r3": {
+"mAP50": 42.8,
+"recall": 48.3,
+"precision": 50.4
+},
+"m2_r3": {
+"mAP50": 46.2,
+"recall": 50.8,
+"precision": 53.8
+},
+"v1_m1_r3": {
+"mAP50": 41.5,
+"recall": 50.8,
+"precision": 39.9
+},
+"v1_m2_r3": {
+"mAP50": 48.4,
+"recall": 52.5,
+"precision": 50.8
+}
+},
+"Lớp: traffic sign": {
+"m0": {
+"mAP50": 52.2,
+"recall": 47.5,
+"precision": 61.2
+},
+"m1_r1": {
+"mAP50": 54.1,
+"recall": 56.2,
+"precision": 54.5
+},
+"m2_r1": {
+"mAP50": 54.3,
+"recall": 52.8,
+"precision": 61.2
+},
+"m1_r2": {
+"mAP50": 54.3,
+"recall": 52.8,
+"precision": 61.4
+},
+"m2_r2": {
+"mAP50": 53.7,
+"recall": 52.0,
+"precision": 64.7
+},
+"m1_r3": {
+"mAP50": 53.0,
+"recall": 53.7,
+"precision": 57.4
+},
+"m2_r3": {
+"mAP50": 52.0,
+"recall": 46.6,
+"precision": 63.4
+},
+"v1_m1_r3": {
+"mAP50": 50.2,
+"recall": 44.7,
+"precision": 61.9
+},
+"v1_m2_r3": {
+"mAP50": 51.3,
+"recall": 46.1,
+"precision": 64.8
+}
+},
+"Lớp: truck": {
+"m0": {
+"mAP50": 24.4,
+"recall": 23.6,
+"precision": 50.0
+},
+"m1_r1": {
+"mAP50": 31.7,
+"recall": 38.2,
+"precision": 47.7
+},
+"m2_r1": {
+"mAP50": 28.9,
+"recall": 30.9,
+"precision": 51.5
+},
+"m1_r2": {
+"mAP50": 28.8,
+"recall": 32.7,
+"precision": 52.9
+},
+"m2_r2": {
+"mAP50": 31.9,
+"recall": 29.1,
+"precision": 59.3
+},
+"m1_r3": {
+"mAP50": 30.5,
+"recall": 27.3,
+"precision": 50.0
+},
+"m2_r3": {
+"mAP50": 36.3,
+"recall": 36.4,
+"precision": 54.1
+},
+"v1_m1_r3": {
+"mAP50": 22.2,
+"recall": 25.5,
+"precision": 38.9
+},
+"v1_m2_r3": {
+"mAP50": 33.5,
+"recall": 30.9,
+"precision": 50.0
+}
+},
+"Nhóm car: mAP50": {
+"m0": {
+"mAP50": 69.8,
+"recall": 55.4,
+"precision": 65.1
+},
+"m1_r1": {
+"mAP50": 69.7,
+"recall": 60.9,
+"precision": 58.0
+},
+"m2_r1": {
+"mAP50": 70.5,
+"recall": 57.5,
+"precision": 66.0
+},
+"m1_r2": {
+"mAP50": 69.4,
+"recall": 57.2,
+"precision": 64.7
+},
+"m2_r2": {
+"mAP50": 70.0,
+"recall": 56.9,
+"precision": 67.8
+},
+"m1_r3": {
+"mAP50": 69.5,
+"recall": 55.2,
+"precision": 65.4
+},
+"m2_r3": {
+"mAP50": 70.0,
+"recall": 56.3,
+"precision": 66.1
+},
+"v1_m1_r3": {
+"mAP50": 66.8,
+"recall": 54.5,
+"precision": 59.0
+},
+"v1_m2_r3": {
+"mAP50": 70.0,
+"recall": 55.9,
+"precision": 67.2
+}
+},
+"Nhóm car: vật": {
+"m0": {
+"mAP50": null,
+"recall": 63.6,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 67.8,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 65.0,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 64.0,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 64.2,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 63.3,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 64.4,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 62.4,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 63.9,
+"precision": null
+}
+},
+"Nhóm lớp yếu: mAP50": {
+"m0": {
+"mAP50": null,
+"recall": 55.4,
+"precision": 65.1
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 60.9,
+"precision": 58.0
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 57.5,
+"precision": 66.0
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 57.2,
+"precision": 64.7
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 56.9,
+"precision": 67.8
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 55.2,
+"precision": 65.4
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 56.3,
+"precision": 66.1
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 54.5,
+"precision": 59.0
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 55.9,
+"precision": 67.2
+}
+},
+"Nhóm lớp yếu: vật": {
+"m0": {
+"mAP50": null,
+"recall": 23.1,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 7.7,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 15.4,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 15.4,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 15.4,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 7.7,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 15.4,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": null
+}
+},
+"Nhóm pedestrian: mAP50": {
+"m0": {
+"mAP50": 44.7,
+"recall": 55.4,
+"precision": 65.1
+},
+"m1_r1": {
+"mAP50": 42.5,
+"recall": 60.9,
+"precision": 58.0
+},
+"m2_r1": {
+"mAP50": 46.0,
+"recall": 57.5,
+"precision": 66.0
+},
+"m1_r2": {
+"mAP50": 44.7,
+"recall": 57.2,
+"precision": 64.7
+},
+"m2_r2": {
+"mAP50": 47.4,
+"recall": 56.9,
+"precision": 67.8
+},
+"m1_r3": {
+"mAP50": 44.5,
+"recall": 55.2,
+"precision": 65.4
+},
+"m2_r3": {
+"mAP50": 47.7,
+"recall": 56.3,
+"precision": 66.1
+},
+"v1_m1_r3": {
+"mAP50": 47.0,
+"recall": 54.5,
+"precision": 59.0
+},
+"v1_m2_r3": {
+"mAP50": 48.5,
+"recall": 55.9,
+"precision": 67.2
+}
+},
+"Nhóm pedestrian: vật": {
+"m0": {
+"mAP50": null,
+"recall": 41.6,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 44.8,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 40.8,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 43.2,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 43.2,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 27.2,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 41.6,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 42.4,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 41.6,
+"precision": null
+}
+},
+"Nhóm traffic light: mAP50": {
+"m0": {
+"mAP50": 45.0,
+"recall": 55.4,
+"precision": 65.1
+},
+"m1_r1": {
+"mAP50": 44.2,
+"recall": 60.9,
+"precision": 58.0
+},
+"m2_r1": {
+"mAP50": 43.6,
+"recall": 57.5,
+"precision": 66.0
+},
+"m1_r2": {
+"mAP50": 45.7,
+"recall": 57.2,
+"precision": 64.7
+},
+"m2_r2": {
+"mAP50": 44.9,
+"recall": 56.9,
+"precision": 67.8
+},
+"m1_r3": {
+"mAP50": 42.8,
+"recall": 55.2,
+"precision": 65.4
+},
+"m2_r3": {
+"mAP50": 46.2,
+"recall": 56.3,
+"precision": 66.1
+},
+"v1_m1_r3": {
+"mAP50": 41.5,
+"recall": 54.5,
+"precision": 59.0
+},
+"v1_m2_r3": {
+"mAP50": 48.4,
+"recall": 55.9,
+"precision": 67.2
+}
+},
+"Nhóm traffic light: vật": {
+"m0": {
+"mAP50": null,
+"recall": 47.5,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 54.7,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 49.2,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 50.4,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 48.7,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 48.3,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 50.8,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 50.8,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 52.5,
+"precision": null
+}
+},
+"Nhóm traffic sign: mAP50": {
+"m0": {
+"mAP50": 52.2,
+"recall": 55.4,
+"precision": 65.1
+},
+"m1_r1": {
+"mAP50": 54.1,
+"recall": 60.9,
+"precision": 58.0
+},
+"m2_r1": {
+"mAP50": 54.3,
+"recall": 57.5,
+"precision": 66.0
+},
+"m1_r2": {
+"mAP50": 54.3,
+"recall": 57.2,
+"precision": 64.7
+},
+"m2_r2": {
+"mAP50": 53.7,
+"recall": 56.9,
+"precision": 67.8
+},
+"m1_r3": {
+"mAP50": 53.0,
+"recall": 55.2,
+"precision": 65.4
+},
+"m2_r3": {
+"mAP50": 52.0,
+"recall": 56.3,
+"precision": 66.1
+},
+"v1_m1_r3": {
+"mAP50": 50.2,
+"recall": 54.5,
+"precision": 59.0
+},
+"v1_m2_r3": {
+"mAP50": 51.3,
+"recall": 55.9,
+"precision": 67.2
+}
+},
+"Nhóm traffic sign: vật": {
+"m0": {
+"mAP50": null,
+"recall": 47.5,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 56.2,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 52.8,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 52.8,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 52.0,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 53.7,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 46.6,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 44.7,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 46.1,
+"precision": null
+}
+},
+"Nhóm xe lớn: mAP50": {
+"m0": {
+"mAP50": 30.4,
+"recall": 55.4,
+"precision": 65.1
+},
+"m1_r1": {
+"mAP50": 37.5,
+"recall": 60.9,
+"precision": 58.0
+},
+"m2_r1": {
+"mAP50": 36.5,
+"recall": 57.5,
+"precision": 66.0
+},
+"m1_r2": {
+"mAP50": 37.5,
+"recall": 57.2,
+"precision": 64.7
+},
+"m2_r2": {
+"mAP50": 37.3,
+"recall": 56.9,
+"precision": 67.8
+},
+"m1_r3": {
+"mAP50": 33.1,
+"recall": 55.2,
+"precision": 65.4
+},
+"m2_r3": {
+"mAP50": 41.5,
+"recall": 56.3,
+"precision": 66.1
+},
+"v1_m1_r3": {
+"mAP50": 27.1,
+"recall": 54.5,
+"precision": 59.0
+},
+"v1_m2_r3": {
+"mAP50": 35.1,
+"recall": 55.9,
+"precision": 67.2
+}
+},
+"Nhóm xe lớn: vật": {
+"m0": {
+"mAP50": null,
+"recall": 31.6,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 40.8,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 36.8,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 34.2,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 32.9,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 27.6,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 39.5,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 28.9,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 32.9,
+"precision": null
+}
+},
+"Thời tiết xấu (mưa/tuyết/sương)": {
+"m0": {
+"mAP50": 50.3,
+"recall": 56.6,
+"precision": 60.6
+},
+"m1_r1": {
+"mAP50": 51.5,
+"recall": 60.3,
+"precision": 57.8
+},
+"m2_r1": {
+"mAP50": 49.9,
+"recall": 57.3,
+"precision": 60.9
+},
+"m1_r2": {
+"mAP50": 52.1,
+"recall": 57.9,
+"precision": 62.3
+},
+"m2_r2": {
+"mAP50": 51.4,
+"recall": 57.0,
+"precision": 64.4
+},
+"m1_r3": {
+"mAP50": 46.7,
+"recall": 54.0,
+"precision": 61.5
+},
+"m2_r3": {
+"mAP50": 53.0,
+"recall": 56.6,
+"precision": 63.1
+},
+"v1_m1_r3": {
+"mAP50": 48.9,
+"recall": 55.0,
+"precision": 57.2
+},
+"v1_m2_r3": {
+"mAP50": 52.3,
+"recall": 56.3,
+"precision": 60.7
+}
+},
+"Tổng thể": {
+"m0": {
+"mAP50": 45.4,
+"recall": 55.4,
+"precision": 65.1
+},
+"m1_r1": {
+"mAP50": 47.6,
+"recall": 60.9,
+"precision": 58.0
+},
+"m2_r1": {
+"mAP50": 47.9,
+"recall": 57.5,
+"precision": 66.0
+},
+"m1_r2": {
+"mAP50": 48.2,
+"recall": 57.2,
+"precision": 64.7
+},
+"m2_r2": {
+"mAP50": 48.4,
+"recall": 56.9,
+"precision": 67.8
+},
+"m1_r3": {
+"mAP50": 46.0,
+"recall": 55.2,
+"precision": 65.4
+},
+"m2_r3": {
+"mAP50": 49.8,
+"recall": 56.3,
+"precision": 66.1
+},
+"v1_m1_r3": {
+"mAP50": 43.3,
+"recall": 54.5,
+"precision": 59.0
+},
+"v1_m2_r3": {
+"mAP50": 48.1,
+"recall": 55.9,
+"precision": 67.2
+}
+},
+"Vật bị che": {
+"m0": {
+"mAP50": null,
+"recall": 47.7,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 53.2,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 50.1,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 49.0,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 48.5,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 46.4,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 49.3,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 46.8,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 48.1,
+"precision": null
+}
+},
+"Vật lớp yếu (rider/xe máy/xe đạp)": {
+"m0": {
+"mAP50": null,
+"recall": 23.1,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 7.7,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 15.4,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 15.4,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 15.4,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 7.7,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 15.4,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": null
+}
+},
+"Vật nhỏ (<32 px)": {
+"m0": {
+"mAP50": null,
+"recall": 39.3,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 46.5,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 41.8,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 40.9,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 40.2,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 38.8,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 39.4,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 38.4,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 38.4,
+"precision": null
+}
+},
+"Vật rất nhỏ (<16 px)": {
+"m0": {
+"mAP50": null,
+"recall": 23.3,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 31.0,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 25.7,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 25.4,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 23.3,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 23.3,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 23.6,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 26.0,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 23.3,
+"precision": null
+}
+},
+"Vật truck/bus": {
+"m0": {
+"mAP50": null,
+"recall": 31.6,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 40.8,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 36.8,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 34.2,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 32.9,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 27.6,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 39.5,
+"precision": null
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 28.9,
+"precision": null
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 32.9,
+"precision": null
+}
+},
+"mAP50 lớp yếu": {
+"m0": {
+"mAP50": null,
+"recall": 55.4,
+"precision": 65.1
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 60.9,
+"precision": 58.0
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 57.5,
+"precision": 66.0
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 57.2,
+"precision": 64.7
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 56.9,
+"precision": 67.8
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 55.2,
+"precision": 65.4
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 56.3,
+"precision": 66.1
+},
+"v1_m1_r3": {
+"mAP50": null,
+"recall": 54.5,
+"precision": 59.0
+},
+"v1_m2_r3": {
+"mAP50": null,
+"recall": 55.9,
+"precision": 67.2
+}
+},
+"mAP50 truck+bus": {
+"m0": {
+"mAP50": 30.4,
+"recall": 55.4,
+"precision": 65.1
+},
+"m1_r1": {
+"mAP50": 37.5,
+"recall": 60.9,
+"precision": 58.0
+},
+"m2_r1": {
+"mAP50": 36.5,
+"recall": 57.5,
+"precision": 66.0
+},
+"m1_r2": {
+"mAP50": 37.5,
+"recall": 57.2,
+"precision": 64.7
+},
+"m2_r2": {
+"mAP50": 37.3,
+"recall": 56.9,
+"precision": 67.8
+},
+"m1_r3": {
+"mAP50": 33.1,
+"recall": 55.2,
+"precision": 65.4
+},
+"m2_r3": {
+"mAP50": 41.5,
+"recall": 56.3,
+"precision": 66.1
+},
+"v1_m1_r3": {
+"mAP50": 27.1,
+"recall": 54.5,
+"precision": 59.0
+},
+"v1_m2_r3": {
+"mAP50": 35.1,
+"recall": 55.9,
+"precision": 67.2
+}
+},
+"Đêm": {
+"m0": {
+"mAP50": 47.5,
+"recall": 55.0,
+"precision": 61.8
+},
+"m1_r1": {
+"mAP50": 49.9,
+"recall": 60.0,
+"precision": 55.7
+},
+"m2_r1": {
+"mAP50": 48.9,
+"recall": 55.9,
+"precision": 61.3
+},
+"m1_r2": {
+"mAP50": 49.7,
+"recall": 55.5,
+"precision": 61.1
+},
+"m2_r2": {
+"mAP50": 51.5,
+"recall": 56.0,
+"precision": 64.2
+},
+"m1_r3": {
+"mAP50": 49.5,
+"recall": 54.7,
+"precision": 61.8
+},
+"m2_r3": {
+"mAP50": 51.5,
+"recall": 56.3,
+"precision": 61.7
+},
+"v1_m1_r3": {
+"mAP50": 46.1,
+"recall": 54.3,
+"precision": 52.1
+},
+"v1_m2_r3": {
+"mAP50": 49.9,
+"recall": 54.9,
+"precision": 65.7
+}
+},
+"Ảnh nhiều vật nhỏ (≥60% vật <32 px)": {
+"m0": {
+"mAP50": 42.7,
+"recall": 48.9,
+"precision": 63.0
+},
+"m1_r1": {
+"mAP50": 42.4,
+"recall": 55.0,
+"precision": 55.8
+},
+"m2_r1": {
+"mAP50": 43.3,
+"recall": 51.1,
+"precision": 64.5
+},
+"m1_r2": {
+"mAP50": 42.3,
+"recall": 51.1,
+"precision": 62.1
+},
+"m2_r2": {
+"mAP50": 43.2,
+"recall": 49.7,
+"precision": 66.2
+},
+"m1_r3": {
+"mAP50": 41.8,
+"recall": 48.4,
+"precision": 63.4
+},
+"m2_r3": {
+"mAP50": 43.8,
+"recall": 49.1,
+"precision": 63.9
+},
+"v1_m1_r3": {
+"mAP50": 39.5,
+"recall": 47.4,
+"precision": 54.7
+},
+"v1_m2_r3": {
+"mAP50": 46.7,
+"recall": 48.8,
+"precision": 65.9
+}
+},
+"Ảnh thưa (≤10 vật)": {
+"m0": {
+"mAP50": 68.2,
+"recall": 59.9,
+"precision": 59.1
+},
+"m1_r1": {
+"mAP50": 67.9,
+"recall": 61.1,
+"precision": 51.3
+},
+"m2_r1": {
+"mAP50": 70.1,
+"recall": 60.5,
+"precision": 60.5
+},
+"m1_r2": {
+"mAP50": 68.3,
+"recall": 60.5,
+"precision": 60.9
+},
+"m2_r2": {
+"mAP50": 69.0,
+"recall": 61.1,
+"precision": 61.9
+},
+"m1_r3": {
+"mAP50": 69.0,
+"recall": 61.7,
+"precision": 63.3
+},
+"m2_r3": {
+"mAP50": 68.0,
+"recall": 60.5,
+"precision": 61.6
+},
+"v1_m1_r3": {
+"mAP50": 65.6,
+"recall": 61.1,
+"precision": 58.2
+},
+"v1_m2_r3": {
+"mAP50": 69.3,
+"recall": 59.9,
+"precision": 63.4
+}
+},
+"Ảnh đông (>25 vật)": {
+"m0": {
+"mAP50": 49.0,
+"recall": 52.3,
+"precision": 66.7
+},
+"m1_r1": {
+"mAP50": 49.8,
+"recall": 60.2,
+"precision": 59.4
+},
+"m2_r1": {
+"mAP50": 49.6,
+"recall": 56.5,
+"precision": 67.1
+},
+"m1_r2": {
+"mAP50": 50.5,
+"recall": 55.3,
+"precision": 65.8
+},
+"m2_r2": {
+"mAP50": 51.2,
+"recall": 55.1,
+"precision": 69.2
+},
+"m1_r3": {
+"mAP50": 48.5,
+"recall": 53.3,
+"precision": 67.0
+},
+"m2_r3": {
+"mAP50": 52.3,
+"recall": 53.9,
+"precision": 67.1
+},
+"v1_m1_r3": {
+"mAP50": 46.5,
+"recall": 51.4,
+"precision": 58.6
+},
+"v1_m2_r3": {
+"mAP50": 49.8,
+"recall": 53.9,
+"precision": 66.6
+}
+}
+},
+"test": {
+"Bình minh/hoàng hôn": {
+"m0": {
+"mAP50": 62.6,
+"recall": 56.8,
+"precision": 66.1
+},
+"m1_r1": {
+"mAP50": 63.9,
+"recall": 62.4,
+"precision": 59.6
+},
+"m2_r1": {
+"mAP50": 64.8,
+"recall": 58.6,
+"precision": 68.2
+},
+"m1_r2": {
+"mAP50": 64.0,
+"recall": 57.9,
+"precision": 67.6
+},
+"m2_r2": {
+"mAP50": 64.4,
+"recall": 57.9,
+"precision": 69.6
+},
+"m1_r3": {
+"mAP50": 63.0,
+"recall": 57.7,
+"precision": 67.0
+},
+"m2_r3": {
+"mAP50": 65.3,
+"recall": 58.8,
+"precision": 70.5
+}
+},
+"Cao tốc": {
+"m0": {
+"mAP50": 44.3,
+"recall": 51.8,
+"precision": 64.9
+},
+"m1_r1": {
+"mAP50": 43.1,
+"recall": 55.9,
+"precision": 58.4
+},
+"m2_r1": {
+"mAP50": 45.1,
+"recall": 52.5,
+"precision": 65.5
+},
+"m1_r2": {
+"mAP50": 45.0,
+"recall": 50.9,
+"precision": 67.1
+},
+"m2_r2": {
+"mAP50": 46.6,
+"recall": 52.1,
+"precision": 69.0
+},
+"m1_r3": {
+"mAP50": 44.4,
+"recall": 50.7,
+"precision": 65.0
+},
+"m2_r3": {
+"mAP50": 46.6,
+"recall": 53.2,
+"precision": 68.9
+}
+},
+"Có bus": {
+"m0": {
+"mAP50": 49.6,
+"recall": 55.7,
+"precision": 64.8
+},
+"m1_r1": {
+"mAP50": 51.5,
+"recall": 62.8,
+"precision": 55.2
+},
+"m2_r1": {
+"mAP50": 49.4,
+"recall": 57.1,
+"precision": 62.6
+},
+"m1_r2": {
+"mAP50": 49.7,
+"recall": 58.3,
+"precision": 62.6
+},
+"m2_r2": {
+"mAP50": 50.4,
+"recall": 56.4,
+"precision": 63.8
+},
+"m1_r3": {
+"mAP50": 49.8,
+"recall": 55.7,
+"precision": 62.6
+},
+"m2_r3": {
+"mAP50": 51.0,
+"recall": 57.1,
+"precision": 65.2
+}
+},
+"Có lớp yếu (rider/xe máy/xe đạp)": {
+"m0": {
+"mAP50": 46.5,
+"recall": 48.5,
+"precision": 60.6
+},
+"m1_r1": {
+"mAP50": 46.2,
+"recall": 51.7,
+"precision": 50.4
+},
+"m2_r1": {
+"mAP50": 47.5,
+"recall": 49.5,
+"precision": 59.9
+},
+"m1_r2": {
+"mAP50": 46.2,
+"recall": 48.3,
+"precision": 58.3
+},
+"m2_r2": {
+"mAP50": 49.3,
+"recall": 48.3,
+"precision": 60.4
+},
+"m1_r3": {
+"mAP50": 45.8,
+"recall": 45.1,
+"precision": 60.7
+},
+"m2_r3": {
+"mAP50": 47.5,
+"recall": 48.3,
+"precision": 60.2
+}
+},
+"Có xe máy": {
+"m0": {
+"mAP50": 65.0,
+"recall": 48.1,
+"precision": 54.9
+},
+"m1_r1": {
+"mAP50": 63.8,
+"recall": 53.1,
+"precision": 43.9
+},
+"m2_r1": {
+"mAP50": 65.8,
+"recall": 48.1,
+"precision": 51.3
+},
+"m1_r2": {
+"mAP50": 65.5,
+"recall": 50.6,
+"precision": 50.0
+},
+"m2_r2": {
+"mAP50": 65.3,
+"recall": 48.1,
+"precision": 50.6
+},
+"m1_r3": {
+"mAP50": 65.1,
+"recall": 48.1,
+"precision": 50.6
+},
+"m2_r3": {
+"mAP50": 64.3,
+"recall": 48.1,
+"precision": 48.8
+}
+},
+"Lớp: bicycle": {
+"m0": {
+"mAP50": 23.9,
+"recall": 25.0,
+"precision": 38.9
+},
+"m1_r1": {
+"mAP50": 30.4,
+"recall": 32.1,
+"precision": 52.9
+},
+"m2_r1": {
+"mAP50": 26.9,
+"recall": 21.4,
+"precision": 46.2
+},
+"m1_r2": {
+"mAP50": 28.5,
+"recall": 25.0,
+"precision": 58.3
+},
+"m2_r2": {
+"mAP50": 35.5,
+"recall": 32.1,
+"precision": 69.2
+},
+"m1_r3": {
+"mAP50": 30.7,
+"recall": 17.9,
+"precision": 71.4
+},
+"m2_r3": {
+"mAP50": 33.2,
+"recall": 25.0,
+"precision": 53.8
+}
+},
+"Lớp: bus": {
+"m0": {
+"mAP50": 21.2,
+"recall": 30.2,
+"precision": 23.6
+},
+"m1_r1": {
+"mAP50": 23.9,
+"recall": 32.6,
+"precision": 33.3
+},
+"m2_r1": {
+"mAP50": 19.4,
+"recall": 25.6,
+"precision": 26.8
+},
+"m1_r2": {
+"mAP50": 20.4,
+"recall": 23.3,
+"precision": 55.6
+},
+"m2_r2": {
+"mAP50": 22.2,
+"recall": 23.3,
+"precision": 45.5
+},
+"m1_r3": {
+"mAP50": 20.6,
+"recall": 18.6,
+"precision": 53.3
+},
+"m2_r3": {
+"mAP50": 23.1,
+"recall": 27.9,
+"precision": 37.5
+}
+},
+"Lớp: car": {
+"m0": {
+"mAP50": 69.0,
+"recall": 64.6,
+"precision": 67.6
+},
+"m1_r1": {
+"mAP50": 68.9,
+"recall": 68.4,
+"precision": 60.3
+},
+"m2_r1": {
+"mAP50": 69.9,
+"recall": 65.4,
+"precision": 67.1
+},
+"m1_r2": {
+"mAP50": 69.3,
+"recall": 64.4,
+"precision": 68.2
+},
+"m2_r2": {
+"mAP50": 69.3,
+"recall": 64.0,
+"precision": 69.1
+},
+"m1_r3": {
+"mAP50": 69.0,
+"recall": 63.0,
+"precision": 69.1
+},
+"m2_r3": {
+"mAP50": 69.9,
+"recall": 65.2,
+"precision": 68.1
+}
+},
+"Lớp: motorcycle": {
+"m0": {
+"mAP50": null,
+"recall": 33.3,
+"precision": 100.0
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 16.7,
+"precision": 100.0
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 16.7,
+"precision": 33.3
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 16.7,
+"precision": 50.0
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 0.0,
+"precision": 0.0
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 16.7,
+"precision": 33.3
+}
+},
+"Lớp: pedestrian": {
+"m0": {
+"mAP50": 55.4,
+"recall": 47.9,
+"precision": 67.9
+},
+"m1_r1": {
+"mAP50": 53.1,
+"recall": 51.1,
+"precision": 56.8
+},
+"m2_r1": {
+"mAP50": 54.0,
+"recall": 46.8,
+"precision": 65.2
+},
+"m1_r2": {
+"mAP50": 53.9,
+"recall": 46.8,
+"precision": 64.7
+},
+"m2_r2": {
+"mAP50": 56.1,
+"recall": 48.9,
+"precision": 69.4
+},
+"m1_r3": {
+"mAP50": 52.8,
+"recall": 33.0,
+"precision": 86.1
+},
+"m2_r3": {
+"mAP50": 54.6,
+"recall": 46.3,
+"precision": 70.4
+}
+},
+"Lớp: rider": {
+"m0": {
+"mAP50": 34.2,
+"recall": 23.1,
+"precision": 60.0
+},
+"m1_r1": {
+"mAP50": 27.0,
+"recall": 30.8,
+"precision": 33.3
+},
+"m2_r1": {
+"mAP50": 29.4,
+"recall": 30.8,
+"precision": 44.4
+},
+"m1_r2": {
+"mAP50": 25.8,
+"recall": 15.4,
+"precision": 66.7
+},
+"m2_r2": {
+"mAP50": 38.9,
+"recall": 23.1,
+"precision": 75.0
+},
+"m1_r3": {
+"mAP50": 30.5,
+"recall": 15.4,
+"precision": 100.0
+},
+"m2_r3": {
+"mAP50": 31.8,
+"recall": 23.1,
+"precision": 60.0
+}
+},
+"Lớp: traffic light": {
+"m0": {
+"mAP50": 46.6,
+"recall": 44.8,
+"precision": 58.2
+},
+"m1_r1": {
+"mAP50": 45.0,
+"recall": 52.4,
+"precision": 46.1
+},
+"m2_r1": {
+"mAP50": 46.8,
+"recall": 46.9,
+"precision": 55.4
+},
+"m1_r2": {
+"mAP50": 46.1,
+"recall": 48.7,
+"precision": 51.7
+},
+"m2_r2": {
+"mAP50": 46.7,
+"recall": 46.6,
+"precision": 55.8
+},
+"m1_r3": {
+"mAP50": 44.6,
+"recall": 47.7,
+"precision": 52.4
+},
+"m2_r3": {
+"mAP50": 47.5,
+"recall": 47.4,
+"precision": 55.6
+}
+},
+"Lớp: traffic sign": {
+"m0": {
+"mAP50": 47.2,
+"recall": 41.3,
+"precision": 60.8
+},
+"m1_r1": {
+"mAP50": 48.1,
+"recall": 48.1,
+"precision": 50.1
+},
+"m2_r1": {
+"mAP50": 48.1,
+"recall": 43.9,
+"precision": 59.5
+},
+"m1_r2": {
+"mAP50": 48.0,
+"recall": 43.1,
+"precision": 58.6
+},
+"m2_r2": {
+"mAP50": 49.0,
+"recall": 43.2,
+"precision": 62.2
+},
+"m1_r3": {
+"mAP50": 48.0,
+"recall": 47.3,
+"precision": 53.2
+},
+"m2_r3": {
+"mAP50": 48.2,
+"recall": 41.7,
+"precision": 65.4
+}
+},
+"Lớp: truck": {
+"m0": {
+"mAP50": 28.5,
+"recall": 28.5,
+"precision": 46.2
+},
+"m1_r1": {
+"mAP50": 33.8,
+"recall": 40.8,
+"precision": 39.3
+},
+"m2_r1": {
+"mAP50": 35.4,
+"recall": 40.0,
+"precision": 52.5
+},
+"m1_r2": {
+"mAP50": 35.5,
+"recall": 39.2,
+"precision": 53.1
+},
+"m2_r2": {
+"mAP50": 33.2,
+"recall": 33.8,
+"precision": 49.4
+},
+"m1_r3": {
+"mAP50": 36.5,
+"recall": 34.6,
+"precision": 60.0
+},
+"m2_r3": {
+"mAP50": 36.7,
+"recall": 39.2,
+"precision": 51.5
+}
+},
+"Nhóm car: mAP50": {
+"m0": {
+"mAP50": 69.0,
+"recall": 54.5,
+"precision": 64.3
+},
+"m1_r1": {
+"mAP50": 68.9,
+"recall": 59.6,
+"precision": 55.3
+},
+"m2_r1": {
+"mAP50": 69.9,
+"recall": 55.9,
+"precision": 63.4
+},
+"m1_r2": {
+"mAP50": 69.3,
+"recall": 55.4,
+"precision": 63.4
+},
+"m2_r2": {
+"mAP50": 69.3,
+"recall": 55.0,
+"precision": 65.5
+},
+"m1_r3": {
+"mAP50": 69.0,
+"recall": 54.2,
+"precision": 63.5
+},
+"m2_r3": {
+"mAP50": 69.9,
+"recall": 55.4,
+"precision": 65.3
+}
+},
+"Nhóm car: vật": {
+"m0": {
+"mAP50": null,
+"recall": 64.6,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 68.4,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 65.4,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 64.4,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 64.0,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 63.0,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 65.2,
+"precision": null
+}
+},
+"Nhóm lớp yếu: mAP50": {
+"m0": {
+"mAP50": 29.0,
+"recall": 54.5,
+"precision": 64.3
+},
+"m1_r1": {
+"mAP50": 28.7,
+"recall": 59.6,
+"precision": 55.3
+},
+"m2_r1": {
+"mAP50": 28.1,
+"recall": 55.9,
+"precision": 63.4
+},
+"m1_r2": {
+"mAP50": 27.1,
+"recall": 55.4,
+"precision": 63.4
+},
+"m2_r2": {
+"mAP50": 37.2,
+"recall": 55.0,
+"precision": 65.5
+},
+"m1_r3": {
+"mAP50": 30.6,
+"recall": 54.2,
+"precision": 63.5
+},
+"m2_r3": {
+"mAP50": 32.5,
+"recall": 55.4,
+"precision": 65.3
+}
+},
+"Nhóm lớp yếu: vật": {
+"m0": {
+"mAP50": null,
+"recall": 25.5,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 29.8,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 21.3,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 21.3,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 27.7,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 14.9,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 23.4,
+"precision": null
+}
+},
+"Nhóm pedestrian: mAP50": {
+"m0": {
+"mAP50": 55.4,
+"recall": 54.5,
+"precision": 64.3
+},
+"m1_r1": {
+"mAP50": 53.1,
+"recall": 59.6,
+"precision": 55.3
+},
+"m2_r1": {
+"mAP50": 54.0,
+"recall": 55.9,
+"precision": 63.4
+},
+"m1_r2": {
+"mAP50": 53.9,
+"recall": 55.4,
+"precision": 63.4
+},
+"m2_r2": {
+"mAP50": 56.1,
+"recall": 55.0,
+"precision": 65.5
+},
+"m1_r3": {
+"mAP50": 52.8,
+"recall": 54.2,
+"precision": 63.5
+},
+"m2_r3": {
+"mAP50": 54.6,
+"recall": 55.4,
+"precision": 65.3
+}
+},
+"Nhóm pedestrian: vật": {
+"m0": {
+"mAP50": null,
+"recall": 47.9,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 51.1,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 46.8,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 46.8,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 48.9,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 33.0,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 46.3,
+"precision": null
+}
+},
+"Nhóm traffic light: mAP50": {
+"m0": {
+"mAP50": 46.6,
+"recall": 54.5,
+"precision": 64.3
+},
+"m1_r1": {
+"mAP50": 45.0,
+"recall": 59.6,
+"precision": 55.3
+},
+"m2_r1": {
+"mAP50": 46.8,
+"recall": 55.9,
+"precision": 63.4
+},
+"m1_r2": {
+"mAP50": 46.1,
+"recall": 55.4,
+"precision": 63.4
+},
+"m2_r2": {
+"mAP50": 46.7,
+"recall": 55.0,
+"precision": 65.5
+},
+"m1_r3": {
+"mAP50": 44.6,
+"recall": 54.2,
+"precision": 63.5
+},
+"m2_r3": {
+"mAP50": 47.5,
+"recall": 55.4,
+"precision": 65.3
+}
+},
+"Nhóm traffic light: vật": {
+"m0": {
+"mAP50": null,
+"recall": 44.8,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 52.4,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 46.9,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 48.7,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 46.6,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 47.7,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 47.4,
+"precision": null
+}
+},
+"Nhóm traffic sign: mAP50": {
+"m0": {
+"mAP50": 47.2,
+"recall": 54.5,
+"precision": 64.3
+},
+"m1_r1": {
+"mAP50": 48.1,
+"recall": 59.6,
+"precision": 55.3
+},
+"m2_r1": {
+"mAP50": 48.1,
+"recall": 55.9,
+"precision": 63.4
+},
+"m1_r2": {
+"mAP50": 48.0,
+"recall": 55.4,
+"precision": 63.4
+},
+"m2_r2": {
+"mAP50": 49.0,
+"recall": 55.0,
+"precision": 65.5
+},
+"m1_r3": {
+"mAP50": 48.0,
+"recall": 54.2,
+"precision": 63.5
+},
+"m2_r3": {
+"mAP50": 48.2,
+"recall": 55.4,
+"precision": 65.3
+}
+},
+"Nhóm traffic sign: vật": {
+"m0": {
+"mAP50": null,
+"recall": 41.3,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 48.1,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 43.9,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 43.1,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 43.2,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 47.3,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 41.7,
+"precision": null
+}
+},
+"Nhóm xe lớn: mAP50": {
+"m0": {
+"mAP50": 24.9,
+"recall": 54.5,
+"precision": 64.3
+},
+"m1_r1": {
+"mAP50": 28.9,
+"recall": 59.6,
+"precision": 55.3
+},
+"m2_r1": {
+"mAP50": 27.4,
+"recall": 55.9,
+"precision": 63.4
+},
+"m1_r2": {
+"mAP50": 27.9,
+"recall": 55.4,
+"precision": 63.4
+},
+"m2_r2": {
+"mAP50": 27.7,
+"recall": 55.0,
+"precision": 65.5
+},
+"m1_r3": {
+"mAP50": 28.6,
+"recall": 54.2,
+"precision": 63.5
+},
+"m2_r3": {
+"mAP50": 29.9,
+"recall": 55.4,
+"precision": 65.3
+}
+},
+"Nhóm xe lớn: vật": {
+"m0": {
+"mAP50": null,
+"recall": 28.9,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 38.7,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 36.4,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 35.3,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 31.2,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 30.6,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 36.4,
+"precision": null
+}
+},
+"Thời tiết xấu (mưa/tuyết/sương)": {
+"m0": {
+"mAP50": 50.4,
+"recall": 54.5,
+"precision": 66.4
+},
+"m1_r1": {
+"mAP50": 53.1,
+"recall": 59.9,
+"precision": 55.7
+},
+"m2_r1": {
+"mAP50": 54.4,
+"recall": 57.4,
+"precision": 62.7
+},
+"m1_r2": {
+"mAP50": 54.5,
+"recall": 56.0,
+"precision": 64.4
+},
+"m2_r2": {
+"mAP50": 53.9,
+"recall": 55.4,
+"precision": 65.8
+},
+"m1_r3": {
+"mAP50": 53.8,
+"recall": 54.4,
+"precision": 65.2
+},
+"m2_r3": {
+"mAP50": 54.0,
+"recall": 56.6,
+"precision": 66.2
+}
+},
+"Tổng thể": {
+"m0": {
+"mAP50": 40.8,
+"recall": 54.5,
+"precision": 64.3
+},
+"m1_r1": {
+"mAP50": 41.3,
+"recall": 59.6,
+"precision": 55.3
+},
+"m2_r1": {
+"mAP50": 41.2,
+"recall": 55.9,
+"precision": 63.4
+},
+"m1_r2": {
+"mAP50": 40.9,
+"recall": 55.4,
+"precision": 63.4
+},
+"m2_r2": {
+"mAP50": 43.9,
+"recall": 55.0,
+"precision": 65.5
+},
+"m1_r3": {
+"mAP50": 41.6,
+"recall": 54.2,
+"precision": 63.5
+},
+"m2_r3": {
+"mAP50": 43.1,
+"recall": 55.4,
+"precision": 65.3
+}
+},
+"Vật bị che": {
+"m0": {
+"mAP50": null,
+"recall": 49.8,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 54.5,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 50.7,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 49.7,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 49.1,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 46.8,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 50.2,
+"precision": null
+}
+},
+"Vật lớp yếu (rider/xe máy/xe đạp)": {
+"m0": {
+"mAP50": null,
+"recall": 25.5,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 29.8,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 21.3,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 21.3,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 27.7,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 14.9,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 23.4,
+"precision": null
+}
+},
+"Vật nhỏ (<32 px)": {
+"m0": {
+"mAP50": null,
+"recall": 36.7,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 43.2,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 38.3,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 37.9,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 36.8,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 36.1,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 37.5,
+"precision": null
+}
+},
+"Vật rất nhỏ (<16 px)": {
+"m0": {
+"mAP50": null,
+"recall": 19.7,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 26.0,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 21.4,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 21.8,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 19.3,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 19.6,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 20.7,
+"precision": null
+}
+},
+"Vật truck/bus": {
+"m0": {
+"mAP50": null,
+"recall": 28.9,
+"precision": null
+},
+"m1_r1": {
+"mAP50": null,
+"recall": 38.7,
+"precision": null
+},
+"m2_r1": {
+"mAP50": null,
+"recall": 36.4,
+"precision": null
+},
+"m1_r2": {
+"mAP50": null,
+"recall": 35.3,
+"precision": null
+},
+"m2_r2": {
+"mAP50": null,
+"recall": 31.2,
+"precision": null
+},
+"m1_r3": {
+"mAP50": null,
+"recall": 30.6,
+"precision": null
+},
+"m2_r3": {
+"mAP50": null,
+"recall": 36.4,
+"precision": null
+}
+},
+"mAP50 lớp yếu": {
+"m0": {
+"mAP50": 29.0,
+"recall": 54.5,
+"precision": 64.3
+},
+"m1_r1": {
+"mAP50": 28.7,
+"recall": 59.6,
+"precision": 55.3
+},
+"m2_r1": {
+"mAP50": 28.1,
+"recall": 55.9,
+"precision": 63.4
+},
+"m1_r2": {
+"mAP50": 27.1,
+"recall": 55.4,
+"precision": 63.4
+},
+"m2_r2": {
+"mAP50": 37.2,
+"recall": 55.0,
+"precision": 65.5
+},
+"m1_r3": {
+"mAP50": 30.6,
+"recall": 54.2,
+"precision": 63.5
+},
+"m2_r3": {
+"mAP50": 32.5,
+"recall": 55.4,
+"precision": 65.3
+}
+},
+"mAP50 truck+bus": {
+"m0": {
+"mAP50": 24.9,
+"recall": 54.5,
+"precision": 64.3
+},
+"m1_r1": {
+"mAP50": 28.9,
+"recall": 59.6,
+"precision": 55.3
+},
+"m2_r1": {
+"mAP50": 27.4,
+"recall": 55.9,
+"precision": 63.4
+},
+"m1_r2": {
+"mAP50": 27.9,
+"recall": 55.4,
+"precision": 63.4
+},
+"m2_r2": {
+"mAP50": 27.7,
+"recall": 55.0,
+"precision": 65.5
+},
+"m1_r3": {
+"mAP50": 28.6,
+"recall": 54.2,
+"precision": 63.5
+},
+"m2_r3": {
+"mAP50": 29.9,
+"recall": 55.4,
+"precision": 65.3
+}
+},
+"Đêm": {
+"m0": {
+"mAP50": 48.6,
+"recall": 54.5,
+"precision": 61.6
+},
+"m1_r1": {
+"mAP50": 48.0,
+"recall": 59.3,
+"precision": 53.5
+},
+"m2_r1": {
+"mAP50": 50.4,
+"recall": 55.9,
+"precision": 60.7
+},
+"m1_r2": {
+"mAP50": 50.3,
+"recall": 54.8,
+"precision": 62.3
+},
+"m2_r2": {
+"mAP50": 48.0,
+"recall": 54.2,
+"precision": 62.8
+},
+"m1_r3": {
+"mAP50": 47.4,
+"recall": 54.4,
+"precision": 61.4
+},
+"m2_r3": {
+"mAP50": 49.5,
+"recall": 55.4,
+"precision": 62.3
+}
+},
+"Ảnh nhiều vật nhỏ (≥60% vật <32 px)": {
+"m0": {
+"mAP50": 35.9,
+"recall": 46.7,
+"precision": 62.0
+},
+"m1_r1": {
+"mAP50": 37.0,
+"recall": 51.5,
+"precision": 52.5
+},
+"m2_r1": {
+"mAP50": 37.6,
+"recall": 47.5,
+"precision": 61.4
+},
+"m1_r2": {
+"mAP50": 36.3,
+"recall": 47.3,
+"precision": 60.8
+},
+"m2_r2": {
+"mAP50": 36.3,
+"recall": 46.2,
+"precision": 63.0
+},
+"m1_r3": {
+"mAP50": 36.3,
+"recall": 46.0,
+"precision": 60.7
+},
+"m2_r3": {
+"mAP50": 37.5,
+"recall": 46.6,
+"precision": 63.1
+}
+},
+"Ảnh thưa (≤10 vật)": {
+"m0": {
+"mAP50": 49.5,
+"recall": 54.1,
+"precision": 56.4
+},
+"m1_r1": {
+"mAP50": 46.7,
+"recall": 58.1,
+"precision": 47.1
+},
+"m2_r1": {
+"mAP50": 49.6,
+"recall": 55.1,
+"precision": 57.0
+},
+"m1_r2": {
+"mAP50": 47.7,
+"recall": 54.5,
+"precision": 58.3
+},
+"m2_r2": {
+"mAP50": 51.0,
+"recall": 54.9,
+"precision": 59.9
+},
+"m1_r3": {
+"mAP50": 46.3,
+"recall": 54.1,
+"precision": 55.7
+},
+"m2_r3": {
+"mAP50": 50.3,
+"recall": 54.3,
+"precision": 60.7
+}
+},
+"Ảnh đông (>25 vật)": {
+"m0": {
+"mAP50": 44.6,
+"recall": 51.3,
+"precision": 68.0
+},
+"m1_r1": {
+"mAP50": 46.5,
+"recall": 56.6,
+"precision": 58.2
+},
+"m2_r1": {
+"mAP50": 45.7,
+"recall": 52.4,
+"precision": 66.2
+},
+"m1_r2": {
+"mAP50": 46.8,
+"recall": 52.4,
+"precision": 65.7
+},
+"m2_r2": {
+"mAP50": 46.9,
+"recall": 51.8,
+"precision": 67.6
+},
+"m1_r3": {
+"mAP50": 45.7,
+"recall": 50.9,
+"precision": 66.2
+},
+"m2_r3": {
+"mAP50": 47.0,
+"recall": 52.2,
+"precision": 67.6
+}
+}
+}
+}

@@ -1,140 +1,138 @@
-# M35 · Hard Example Fine-Tuning với Active Learning trên BDD100K
+# M35 · Hard Example Fine-Tuning trên BDD100K
 
-**Build Phase · L2 · T045 · M35**
+**Build Phase · L2 · T045 · M35** · Nhóm **Vạn sự tùy duyên**
 
-Dự án trả lời câu hỏi: *nếu mỗi vòng ta biết model phát hiện vật thể đang yếu ở đâu, rồi chọn đúng ảnh để gán nhãn cho điểm yếu đó, model có tốt lên nhanh hơn so với chọn ảnh ngẫu nhiên không, và tiết kiệm được bao nhiêu công gán nhãn?*
+Dự án cải thiện model nhận diện vật thể giao thông (YOLO11n) bằng cách tìm đúng chỗ model đang yếu, chọn ảnh khó cho chỗ yếu đó để gán nhãn, rồi fine-tune lại mà không làm model quên kiến thức cũ.
 
-Model: YOLO11n (Ultralytics), ảnh 960 px. Dữ liệu: BDD100K (10 lớp detection).
+[Báo cáo tóm tắt](docs/bao-cao/BAO_CAO_TOM_TAT.md) ([PDF](docs/bao-cao/BAO_CAO_TOM_TAT.pdf)) · [Báo cáo chi tiết](docs/bao-cao/BAO_CAO_DOT_CUOI.md) ([PDF](docs/bao-cao/BAO_CAO_DOT_CUOI.pdf)) · [Web demo](https://c5-app-045.netlify.app/)
 
-Báo cáo đầy đủ: [docs/BAO_CAO.md](docs/BAO_CAO.md) · Kế hoạch ban đầu: [docs/KE_HOACH.md](docs/KE_HOACH.md)
+![Cùng một ảnh, trước và sau khi fine-tune](docs/bao-cao/img/du_lieu/m0_vs_m2.jpg)
 
-![Pipeline](docs/img/so_do_pipeline.png)
+*Hai ảnh ví dụ được chọn để minh họa, so model gốc M0 với M2 sau 3 vòng. Xanh: tìm đúng. Đỏ nét đứt: bị sót. Vàng: báo nhầm.*
 
-## Kết quả chính
+## Bài toán
 
-Ba cách chọn ảnh được so sánh với cùng số ảnh (3 vòng × 500 ảnh) và cùng cách train:
+Ảnh từ camera hành trình thì nhiều, nhưng ảnh có nhãn thì đắt. Dự án trả lời hai câu hỏi:
 
-| Nhánh | Cách chọn 500 ảnh mỗi vòng |
-|---|---|
-| Random | Ngẫu nhiên (đối chứng) |
-| **Targeted** | 300 ảnh nhắm điểm yếu + 150 ảnh model không chắc chắn + 50 ảnh ngẫu nhiên, **không dùng nhãn** |
-| Oracle | Như Targeted nhưng được nhìn nhãn thật (mức trần) |
+1. **Nên gán nhãn ảnh nào** để model tiến bộ nhiều nhất?
+2. **Nên fine-tune thế nào** để sửa điểm yếu mà không mất những gì đã học?
 
-Kết quả trên **holdout** 5.000 ảnh, niêm phong và chỉ chấm một lần:
+## Hard example là gì
 
-| Chỉ số (%) | M0 | Random | **Targeted** | Oracle |
-|---|---:|---:|---:|---:|
-| mAP50 (9 lớp) | 45,6 | 46,6 | **48,9** | 47,6 |
-| mAP50 lớp yếu (rider, xe máy, xe đạp) | 28,7 | 29,7 | **33,7** | 31,1 |
-| Recall@0,25 vật lớp yếu | 31,0 | 26,1 | **31,4** | 30,0 |
+Hard example là dữ liệu mà model hiện tại nhận diện sai hoặc không chắc chắn. Dự án định nghĩa ở hai cấp:
 
-- Targeted hơn Random **+2,3 mAP50** [+1,7; +3,1] và **+5,4 điểm recall lớp yếu** [+3,5; +7,7] (khoảng tin cậy 95%, bootstrap ghép cặp). Cả 4 ngưỡng thành công chốt trước khi train đều đạt.
-- Chỉ sau **1 vòng** (thêm 500 ảnh), Targeted đã vượt Random sau **3 vòng** (thêm 1.500 ảnh).
-- Thử thêm (Bước 9, trên test): **cắt ảnh thành 4 ô khi dự đoán** nâng mAP50 từ 47,0% lên 51,2% và recall vật < 16 px từ 31% lên 52%, đổi lại dự đoán chậm khoảng 5 lần. **Giả lập ảnh đêm khi train** không có tác dụng.
+- **Cấp vật:** một vật bị sót, gọi nhầm lớp, khoanh lệch, hoặc một hộp báo nhầm. Mỗi lỗi thuộc 1 trong 8 loại L1–L8.
+- **Cấp ảnh:** một ảnh chưa có nhãn, được dự đoán là chứa nhiều lỗi thuộc điểm yếu đang cần sửa.
 
-## Cấu trúc thư mục
+## Cách làm
 
-```
-├── README.md
-├── requirements.txt
-├── configs/
-│   └── config.yaml            # mọi tham số, chốt trước khi train (Bước 0)
-├── scripts/                   # code từng bước
-│   ├── bdd_stream.py          # đọc file nhãn BDD100K lớn theo từng phần
-│   ├── step1_profile.py       # Bước 1: khảo sát dữ liệu
-│   ├── step2_split.py         # Bước 2–3: chia 5 tập theo tầng, lát cắt test
-│   ├── step4_yolo.py          # Bước 4: nhãn YOLO, danh sách ảnh, giấu nhãn pool
-│   ├── relocate_paths.py      # cập nhật đường dẫn khi đổi thư mục / máy
-│   ├── step5_train_m0.py      # Bước 5: train M0
-│   ├── eval_slices.py         # Bước 6, 8: dự đoán và chấm theo lát cắt
-│   ├── al_round.py            # Bước 7: một vòng active learning (3 nhánh)
-│   ├── compare_rounds.py      # so sánh model, khoảng tin cậy ghép cặp
-│   ├── step9a_night_aug.py    # Bước 9a: giả lập ảnh đêm khi train
-│   └── step9b_tiles.py        # Bước 9b: dự đoán theo ô cho vật nhỏ
-├── docs/
-│   ├── BAO_CAO.md             # báo cáo đầy đủ
-│   ├── KE_HOACH.md            # kế hoạch lập trước khi làm
-│   └── img/                   # hình trong báo cáo
-├── results/                   # kết quả nhỏ, đưa lên git
-│   ├── profile.csv            # mỗi ảnh một dòng: thời tiết, thời điểm, số vật...
-│   ├── SPLIT.md, splits/      # kết quả chia tập
-│   ├── slices.csv, slices_test/   # lát cắt test
-│   ├── NHAT_KY_VONG_LAP.md    # nhật ký từng vòng, từng nhánh
-│   ├── so_sanh_vong3.md, so_sanh_holdout.md
-│   ├── samples/               # ảnh mẫu 27 tầng
-│   └── eval/                  # báo cáo M0; dự đoán *.pkl.gz không đưa lên git
-├── models/                    # 4 model cuối (m0, random_r3, targeted_r3, oracle_r3)
-├── data/
-│   ├── bdd100k/               # ảnh + nhãn gốc BDD100K (không đưa lên git)
-│   └── prepared/              # danh sách ảnh, data.yaml, ảnh đã chọn từng vòng
-└── runs/                      # toàn bộ lần train (không đưa lên git)
+```mermaid
+flowchart LR
+    A[Chia tập theo 27 tầng<br/>train 7.000 · test 3.000<br/>val 1.000 · pool 10.000] --> B[Train M0<br/>phân 8 loại lỗi]
+    B --> C[Chốt 2 điểm yếu<br/>loại lỗi × nhóm lớp]
+    C --> D[Chọn 1.000 ảnh từ pool<br/>không cần nhãn]
+    D --> E[Mở nhãn<br/>đo hệ số trúng]
+    E --> F[Fine-tune]
+    F -->|lặp 3 vòng| C
+    F --> G[Chấm cuối trên val niêm phong]
 ```
 
-## Cài đặt
+Dự án so sánh hai cách fine-tune:
 
-Đã chạy trên Windows, GPU RTX 5050 8 GB, PyTorch 2.11 (CUDA 12.8), Ultralytics 8.4.
+| Nhánh | Dữ liệu fine-tune mỗi vòng | Cách chốt điểm yếu |
+|---|---|---|
+| **M1** (truyền thống) | 1.000 ảnh khó mới | Tự lấy 2 điểm yếu ưu tiên cao nhất |
+| **M2** (đề xuất) | 1.000 ảnh khó mới + 1.500 ảnh cũ | Theo phiếu phân tích và bộ quy tắc nhóm chốt |
+
+> Trong dự án này, **test** là tập ra quyết định (chọn checkpoint, phân tích lỗi), còn **val** là tập niêm phong chỉ dùng để chấm cuối.
+
+## Kết quả
+
+mAP50 (IoU 0,5, 9 lớp):
+
+| Model | Val 1.000 ảnh | Toàn bộ val 10.000 ảnh |
+|---|---:|---:|
+| M0, model gốc | 50,0 | 48,8 |
+| M1 vòng 3 | 49,3 | 49,2 |
+| **M2 vòng 3** | **51,1** (+1,1\*) | **49,5** (+0,7\*) |
+
+\* Chênh lệch so với M0 có ý nghĩa thống kê (bootstrap 1.000 lần, khoảng tin cậy 95%). Trên val 1.000 ảnh, khoảng này là [+0,0; +2,3], tức là sát biên.
+
+- **Ôn ảnh cũ giúp model ổn định.** M2 không vòng nào thấp hơn M0. M1 tụt dưới M0 ở vòng 2, trong đó xe máy mất 9,9 điểm AP.
+- **Chọn ảnh trúng điểm yếu.** Ảnh M2 chọn chứa lỗi mục tiêu nhiều gấp 2,0 đến 3,0 lần trung bình, dù lúc chọn chưa có nhãn.
+- **Đạt 3/4 ngưỡng thành công** chốt trước khi chạy. Ngưỡng chưa đạt: recall nhóm xe tải và xe buýt chỉ tăng 1,0 điểm, mục tiêu là 3 điểm.
+- **Hạn chế:** mới chạy với một seed, và việc gán nhãn là mô phỏng bằng nhãn có sẵn.
+
+Bảng đầy đủ ở [`results/chinh-thuc/KET_QUA.md`](results/chinh-thuc/KET_QUA.md).
+
+## Cấu trúc repo
+
+```
+├── configs/config.yaml     mọi tham số, ghi kèm lý do
+├── src/                    pipeline
+│   ├── cli.py              lệnh chạy: m0, phan-tich, chay, tat-ca, cuoi, dong-goi
+│   ├── survey.py           khảo sát kho ảnh
+│   ├── split.py            chia tập theo 27 tầng
+│   ├── prepare.py          chép ảnh, đổi nhãn sang YOLO, giấu nhãn pool
+│   ├── errors.py           phân 8 loại lỗi, xếp ưu tiên điểm yếu
+│   ├── loop.py             train M0, chọn ảnh, fine-tune từng vòng
+│   ├── evaluate.py         mAP, recall, precision, bootstrap
+│   ├── report.py           bảng chấm cuối
+│   ├── pack.py             đóng gói dữ liệu và kết quả
+│   ├── common.py           đường dẫn và hàm dùng chung
+│   └── bdd_stream.py       đọc file nhãn lớn theo từng phần
+├── notebooks/              chạy chính thức, chạy thử
+├── docker/                 môi trường có GPU
+├── tests/                  bộ kiểm thử tự động
+├── tools/                  vẽ biểu đồ, dựng PDF báo cáo
+├── results/                kết quả thật: chinh-thuc/, chay-thu/, SPLIT.md
+├── docs/                   tài liệu và báo cáo
+├── web/                    trang demo, chạy model ngay trong trình duyệt
+└── archive/                các đợt trước, để tra cứu
+```
+
+`data/`, `runs/` và file `*.pt` không nằm trong git, được tạo ra khi chạy.
+
+## Bắt đầu nhanh
+
+**Chạy bộ kiểm thử** (không cần GPU, không cần dữ liệu):
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements-dev.txt
+pytest
+```
+
+**Mở web demo trên máy:**
+
+```bash
+python -m http.server 8000 --directory web
+```
+
+Vào http://localhost:8000. Trang `upload.html` cho tải ảnh lên để so sánh M0 và M2. Cần có mạng để tải thư viện ONNX Runtime.
+
+**Chạy lại toàn bộ pipeline** (cần GPU và BDD100K):
+
+```bash
 pip install -r requirements.txt
+python src/survey.py --labels data/bdd100k/labels --images data/bdd100k/images_hf/images/100k --out data
+python src/split.py --profile data/profile.csv
+python src/prepare.py
+python src/cli.py tat-ca --scale 10 --workers 8
 ```
 
-## Dữ liệu
+Lần chạy chính thức mất khoảng 2 giờ 47 phút trên một RTX 4090. Chi tiết: [chạy trên PC](docs/HUONG_DAN_CHAY.md) · [chạy trên GPU thuê](docs/HUONG_DAN_RUNPOD.md).
 
-BDD100K **không** được đưa lên repo (giấy phép của UC Berkeley chỉ cho phép dùng cho giáo dục và nghiên cứu, và dữ liệu rất nặng). Tải BDD100K Images 100K và file nhãn detection, rồi đặt như sau:
+## Tài liệu
 
-```
-data/bdd100k/
-├── images_hf/images/100k/train/<thư mục con>/*.jpg
-├── images_hf/images/100k/val/<thư mục con>/*.jpg
-└── labels/bdd100k_labels_images_train.json
-    labels/bdd100k_labels_images_val.json
-```
+| Tài liệu | Nội dung |
+|---|---|
+| [Kế hoạch](docs/KE_HOACH.md) | Câu hỏi, quy trình, ngưỡng thành công chốt trước khi chạy |
+| [Kiến trúc](docs/KIEN_TRUC.md) | Sơ đồ hệ thống, module, luồng dữ liệu một vòng lặp |
+| [Đặc tả và thiết kế](docs/DAC_TA_THIET_KE.md) | Yêu cầu, định dạng dữ liệu, thuật toán, tham số |
+| [Kiểm thử](docs/KIEM_THU.md) | Chiến lược và danh sách test case |
+| [Sổ quyết định](docs/SO_QUYET_DINH.md) · [Vấn đề đã gặp](docs/VAN_DE.md) | Nhóm đã chốt gì, vì sao, và gặp khó ở đâu |
+| [Các đợt trước](archive/README.md) | Báo cáo và kết quả trước đợt cuối |
 
-Các file trong `data/prepared/` lưu đường dẫn tuyệt đối tới ảnh (Ultralytics đọc trực tiếp). Sau khi clone hoặc chuyển thư mục, chạy một lần:
+## Dữ liệu và trích dẫn
 
-```bash
-python scripts\relocate_paths.py
-```
-
-## Chạy lại từng bước
-
-```bash
-# Bước 1: khảo sát
-python scripts\step1_profile.py --labels data\bdd100k\labels --images data\bdd100k\images_hf\images\100k --out results
-# Bước 2–3: chia tập theo tầng, lát cắt test
-python scripts\step2_split.py --profile results\profile.csv --out results
-# Bước 4: nhãn YOLO, danh sách ảnh, giấu nhãn pool (chạy lại cho tới khi báo xong)
-python scripts\step4_yolo.py --labels data\bdd100k\labels --images data\bdd100k\images_hf\images\100k --splits results\splits --out data\prepared --root-local . --root-for-lists "<đường dẫn tuyệt đối tới repo>"
-# Bước 5: train M0 (60 epoch, khoảng 47 phút trên RTX 5050)
-python scripts\step5_train_m0.py --name m0_full
-# Bước 6: dự đoán và chấm M0 trên test
-python scripts\eval_slices.py predict --weights runs\m0_full\weights\best.pt --name m0 --set test
-python scripts\eval_slices.py report --set test --names m0
-# Bước 7: 3 vòng active learning (điểm yếu chọn sau khi xem phân tích trên dev)
-python scripts\al_round.py --round 1 --branches random targeted oracle --weakness rider,motorcycle,bicycle truck,bus
-python scripts\al_round.py --round 2 --branches random targeted oracle --weakness rider,motorcycle,bicycle pedestrian
-python scripts\al_round.py --round 3 --branches random targeted oracle --weakness pedestrian truck,bus
-python scripts\compare_rounds.py --models m0 random_r3 targeted_r3 oracle_r3 --pairs targeted_r3:random_r3 targeted_r3:m0 --set test
-# Bước 8: holdout, chấm đúng một lần
-python scripts\eval_slices.py predict --weights models\targeted_r3.pt --name targeted_r3 --set holdout
-# Bước 9
-python scripts\step9a_night_aug.py
-python scripts\step9b_tiles.py
-```
-
-Các script đều chạy tiếp được nếu bị ngắt: chạy lại đúng lệnh cũ, phần đã xong sẽ được bỏ qua. Train ở chế độ deterministic với seed 42, nên kết quả tái lập được.
-
-## Dùng model cuối
-
-```python
-from ultralytics import YOLO
-model = YOLO("models/targeted_r3.pt")
-model.predict("anh.jpg", imgsz=960, conf=0.25)
-```
-
-## Trích dẫn dữ liệu
-
-> Yu, F. et al. *BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning.* CVPR 2020.
+Dữ liệu: Yu et al., *BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning*, CVPR 2020. Dữ liệu được dùng cho nghiên cứu và giáo dục theo giấy phép của UC Berkeley, và không được phân phối lại trong repo ngoài một số ảnh minh họa. Model: Ultralytics YOLO11n.

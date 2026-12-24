@@ -1,0 +1,106 @@
+{
+ "weaknesses": [
+  {
+   "type": "L4",
+   "group": "pedestrian",
+   "cond": null
+  },
+  {
+   "type": "L5",
+   "group": "xe lớn",
+   "cond": null
+  }
+ ],
+ "how": "Nhóm chốt",
+ "composition": {
+  "điểm yếu L4×pedestrian": 300,
+  "điểm yếu L5×xe lớn": 300,
+  "bất định": 300,
+  "ngẫu nhiên": 100
+ },
+ "stats": {
+  "vật": 19732,
+  "traffic sign": 3775,
+  "traffic light": 3156,
+  "car": 8614,
+  "pedestrian": 2877,
+  "bus": 254,
+  "ảnh đêm": 275,
+  "ảnh trời xấu": 154,
+  "ảnh đông": 248,
+  "truck": 670,
+  "rider": 102,
+  "bicycle": 218,
+  "motorcycle": 63,
+  "train": 3,
+  "lớp yếu": 383,
+  "truck+bus": 924
+ },
+ "hit": [
+  {
+   "phần": "điểm yếu L4×pedestrian",
+   "ảnh": 300,
+   "lỗi/ảnh": 11.783333333333333,
+   "lỗi/ảnh test": 10.566666666666666,
+   "L4×pedestrian": {
+    "chọn": 0.7933333333333333,
+    "test": 0.26666666666666666,
+    "hệ số": 2.975
+   },
+   "L5×xe lớn": {
+    "chọn": 0.1,
+    "test": 0.09,
+    "hệ số": 1.1111111111111112
+   }
+  },
+  {
+   "phần": "điểm yếu L5×xe lớn",
+   "ảnh": 300,
+   "lỗi/ảnh": 10.36,
+   "lỗi/ảnh test": 10.566666666666666,
+   "L4×pedestrian": {
+    "chọn": 0.32,
+    "test": 0.26666666666666666,
+    "hệ số": 1.2
+   },
+   "L5×xe lớn": {
+    "chọn": 0.24333333333333335,
+    "test": 0.09,
+    "hệ số": 2.703703703703704
+   }
+  },
+  {
+   "phần": "bất định",
+   "ảnh": 300,
+   "lỗi/ảnh": 13.703333333333333,
+   "lỗi/ảnh test": 10.566666666666666,
+   "L4×pedestrian": {
+    "chọn": 0.5466666666666666,
+    "test": 0.26666666666666666,
+    "hệ số": 2.05
+   },
+   "L5×xe lớn": {
+    "chọn": 0.15,
+    "test": 0.09,
+    "hệ số": 1.6666666666666667
+   }
+  },
+  {
+   "phần": "ngẫu nhiên",
+   "ảnh": 100,
+   "lỗi/ảnh": 8.59,
+   "lỗi/ảnh test": 10.566666666666666,
+   "L4×pedestrian": {
+    "chọn": 0.16,
+    "test": 0.26666666666666666,
+    "hệ số": 0.6
+   },
+   "L5×xe lớn": {
+    "chọn": 0.09,
+    "test": 0.09,
+    "hệ số": 1.0
+   }
+  }
+ ],
+ "seconds": 35.18217968940735
+}

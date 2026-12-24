@@ -1,0 +1,31 @@
+# Dữ liệu gốc BDD100K (nặng, có giấy phép riêng)
+data/bdd100k/
+# Nhãn pool bị giấu (tạo lại bằng scripts/step4_yolo.py)
+data/prepared/pool_labels_hidden/
+data/prepared/al/_cache/
+data/prepared/step4_state.json
+*.cache
+
+# Lần train và weight
+runs/
+*.pt
+
+# Dự đoán đã lưu (khoảng 234 MB), tạo lại bằng eval_slices.py predict
+results/eval/*.pkl.gz
+
+# Python, môi trường
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# File tạm
+*.tmp
+
+# Log train cá nhân (minh chứng, không đưa lên git)
+logs/
