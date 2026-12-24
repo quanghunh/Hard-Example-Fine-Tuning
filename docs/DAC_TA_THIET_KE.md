@@ -1,6 +1,6 @@
 # Đặc tả và thiết kế · M35 Hard Example Fine-Tuning
 
-**Nhóm:** Vạn sự tùy duyên  · **Cập nhật:** 13/12/2026 · **Phiên bản code:** `src/`
+ **Cập nhật:** 13/12/2026 · **Phiên bản code:** `src/`
 
 Tài liệu này nói hệ thống **phải làm gì** (yêu cầu) và **làm bằng cách nào** (thiết kế, thuật toán, tham số). Mọi tên hàm, tên file và tham số lấy đúng từ code và [`configs/config.yaml`](../configs/config.yaml). Mọi con số kết quả lấy từ [`KET_QUA.md`](../results/chinh-thuc/KET_QUA.md) và [báo cáo chi tiết](bao-cao/BAO_CAO_DOT_CUOI.md).
 
